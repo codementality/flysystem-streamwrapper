@@ -155,6 +155,25 @@ class StreamStatTest extends AbstractStreamCommandTestCase
         }
     }
 
+    public function testLastModifiedException(): void
+    {
+        $current = $this->getCurrent();
+
+        /** @var MockObject $filesystem */
+        $filesystem = $current->filesystem;
+        $filesystem->method('visibility')
+            ->with('test')
+            ->willReturn(Visibility::PUBLIC);
+        $filesystem->method('lastModified')
+            ->with('test')
+            ->willThrowException(UnableToRetrieveMetadata::lastModified(self::TEST_PATH));
+
+        $this->assertFalse(@StreamStatCommand::run($current));
+
+        $this->expectErrorWithMessage('Stat failed');
+        StreamStatCommand::run($current);
+    }
+
     public function testRemoteException(): void
     {
         $current = $this->getCurrent();
