@@ -35,10 +35,10 @@ trait Assert
     public function __call(string $method, array $args): void
     {
         if ('assertDirectoryDoesNotExist' === $method) {
-            $this->assertDirectoryNotExists(...$args);
+            $this->assertDirectoryDoesNotExist(...$args);
         }
         if ('assertFileDoesNotExist' === $method) {
-            $this->assertFileNotExists(...$args);
+            $this->assertFileDoesNotExist(...$args);
         }
         if ('assertIsNotClosedResource' === $method) {
             $this->assertIsResource(...$args);

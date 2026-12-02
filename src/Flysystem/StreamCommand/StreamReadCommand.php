@@ -15,7 +15,7 @@ final class StreamReadCommand
 {
     public static function run(FileData $current, int $count): string
     {
-        if ($current->writeOnly || !is_resource($current->handle) || $count < 0) {
+        if ($current->writeOnly || !is_resource($current->handle) || $count < 1) {
             return '';
         }
 
