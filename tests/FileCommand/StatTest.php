@@ -34,10 +34,11 @@ class StatTest extends AbstractStatTestCaseCase
     public function testNonExistingFIle(): void
     {
         $file = $this->testDir->createFile();
-        $this->assertFalse(@stat($file->flysystem));
 
         $this->expectErrorWithMessage('Stat failed');
-        /** @noinspection PhpUnusedLocalVariableInspection */
-        $stat = stat($file->flysystem);
+        $stat = @stat($file->flysystem);
+
+        $this->assertFalse($stat);
+
     }
 }

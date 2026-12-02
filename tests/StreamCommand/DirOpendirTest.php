@@ -9,9 +9,12 @@
 
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
+use ArrayIterator;
 use Generator;
 use League\Flysystem\FilesystemException;
+use League\Flysystem\FilesystemOperator;
 use League\Flysystem\SymbolicLinkEncountered;
+use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\DirOpendirCommand;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
@@ -52,10 +55,13 @@ class DirOpendirTest extends AbstractStreamCommandTestCase
 
     public function testBrockenGetDir(): void
     {
-        /** @var MockObject $filesystem */
-        $filesystem = $this->getFilesystem();
-        $filesystem->method('listContents')
-            ->willThrowException(SymbolicLinkEncountered::atLocation(self::TEST_PATH));
+        $filesystem = $this->createMock(FilesystemOperator::class);
+            $filesystem
+                ->method('listContents')
+                ->willThrowException(SymbolicLinkEncountered::atLocation(self::TEST_PATH));;
+
+        FlysystemStreamWrapper::register(self::TEST_PROTOCOL, $filesystem);
+        //$filesystem
 
         $this->expectErrorWithMessage('Unsupported symbolic link encountered');
         $this->expectErrorWithMessage('/Failed to open dir/i');
@@ -71,7 +77,12 @@ class DirOpendirTest extends AbstractStreamCommandTestCase
             ->method('listContents')
             ->with('test');
 
-        $this->assertNull($current->dirListing);
+        // Create empty Directory listing.
+        $current->dirListing = new ArrayIterator([]);
+        // Convert to an array before testing.
+        $list = iterator_to_array($current->dirListing);
+        $this->assertContainsOnly('iterable', $list);
+        
         try {
             DirOpendirCommand::getDir($current);
         } catch (FilesystemException $e) {

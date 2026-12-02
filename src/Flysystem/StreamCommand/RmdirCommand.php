@@ -48,6 +48,7 @@ final class RmdirCommand
         }
 
         foreach ($listing as $ignored) {
+            /** @phpstan-ignore instanceof.alwaysTrue */
             if (!$ignored instanceof StorageAttributes) {
                 continue;
             }

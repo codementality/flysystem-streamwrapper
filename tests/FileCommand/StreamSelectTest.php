@@ -39,6 +39,7 @@ class StreamSelectTest extends AbstractFileCommandTestCase
         $except = [$handleExcept];
 
         $this->assertEqualsIgnoringCase(4, stream_select($read, $write, $except, 0));
-        $this->assertEmpty($except);
+        $this->assertSame('<', fread($handleExcept, 1));
+        fclose($handleExcept);
     }
 }

@@ -28,9 +28,6 @@ trait Assert
 
     /**
      * @param array<string> $args
-     * @noinspection PhpDeprecationInspection
-     * @noinspection RedundantSuppression
-     * @noinspection UnknownInspectionInspection
      */
     public function __call(string $method, array $args): void
     {
@@ -41,10 +38,10 @@ trait Assert
             $this->assertFileDoesNotExist(...$args);
         }
         if ('assertIsNotClosedResource' === $method) {
-            $this->assertIsResource(...$args);
+            $this->assertIsResource(...array_values($args));
         }
         if ('assertIsClosedResource' === $method) {
-            $this->assertIsResource(...$args);
+            $this->assertIsResource(...array_values($args));
         }
     }
 

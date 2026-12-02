@@ -137,14 +137,11 @@ final class StreamStatCommand
                 [$mode, $size, $lastModified] = self::getRemoteFileStats($current, $converter, $visibility);
             }
         } catch (UnableToRetrieveMetadata $e) {
-            if (method_exists($current->filesystem, 'directoryExists')) {
-                if ($current->filesystem->directoryExists($current->file)) {
-                    [$mode, $size, $lastModified] = self::getRemoteDirectoryStats($current, $converter, $visibility);
-                } elseif ($current->filesystem->fileExists($current->file)) {
-                    [$mode, $size, $lastModified] = self::getRemoteFileStats($current, $converter, $visibility);
-                }
-            } else {
-                throw $e;
+            
+            if ($current->filesystem->directoryExists($current->file)) {
+                [$mode, $size, $lastModified] = self::getRemoteDirectoryStats($current, $converter, $visibility);
+            } elseif ($current->filesystem->fileExists($current->file)) {
+                [$mode, $size, $lastModified] = self::getRemoteFileStats($current, $converter, $visibility);
             }
         }
 

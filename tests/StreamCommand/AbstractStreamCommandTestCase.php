@@ -43,7 +43,7 @@ abstract class AbstractStreamCommandTestCase extends TestCase
 
         $current = new FileData();
         $current->setPath(self::TEST_PATH);
-
+        
         return $current;
     }
 

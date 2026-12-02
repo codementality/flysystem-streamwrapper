@@ -14,14 +14,11 @@ use PHPUnit\Framework\TestCase;
 
 class UserGuesserTest extends TestCase
 {
+    /**
+     * @requires extension posix
+     */
     public function test(): void
     {
-        if (!function_exists('posix_getuid') || !function_exists('posix_getgid')) {
-            $this->assertTrue(true);
-
-            return;
-        }
-
         $this->assertEquals(posix_getuid(), UserGuesser::getUID());
         $this->assertEquals(posix_getgid(), UserGuesser::getGID());
     }
