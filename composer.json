@@ -19,8 +19,9 @@
     ],
     "require": {
         "php": "^7.2 || ^8.0",
+        "cweagans/composer-patches": "^1.7",
         "league/flysystem": "^2.3|^3.0",
-        "symfony/lock": "^5.3|^6.0|^7.0"
+        "symfony/lock": "^5.3|^6.0|^7.0|^8.0"
     },
     "replace": {
         "twistor/flysystem-stream-wrapper": "v1.0.9"
@@ -35,7 +36,7 @@
         "amphp/parallel-functions": "^1.0",
         "amphp/sync": "^1.4",
         "fakerphp/faker": "^1.19",
-        "opis/closure": "^3.6",
+        "opis/closure": "^3.6|^4.0",
         "phpstan/phpstan": "^2.0",
         "phpunit/php-invoker": "^2.0|^3.1|^4.0",
         "phpunit/phpunit": "^8.5|^9.6|^10.0",
@@ -59,8 +60,19 @@
         "phpstan": "vendor/bin/phpstan analyse --memory-limit 1G"
     },
     "config": {
-        "sort-packages": true
+        "sort-packages": true,
+        "allow-plugins": {
+            "cweagans/composer-patches": true
+        }
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "extra": {
+        "enable-patching": true,
+        "patches": {
+            "m2mtech/flysystem-stream-wrapper": {
+                "Issue #31: Check resource before closing stream handle":"patches/issue-31.patch"
+            }
+        }
+    }
 }
