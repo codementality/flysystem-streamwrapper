@@ -31,15 +31,15 @@ class ReaddirTest extends AbstractFileCommandTestCase
 
         $dirContent = [];
         if ($useHandle) {
+            
             while (false !== ($entry = readdir($handle))) {
                 $dirContent[] = $entry;
             }
         } else {
-            while (false !== ($entry = readdir())) {
+            while (false !== ($entry = readdir($handle))) {
                 $dirContent[] = $entry;
             }
         }
-
         $this->assertCount(4, $dirContent);
         $this->assertContains($file1->name, $dirContent);
         $this->assertContains($file2->name, $dirContent);

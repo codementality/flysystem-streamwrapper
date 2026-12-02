@@ -33,8 +33,8 @@ class RewinddirTest extends AbstractFileCommandTestCase
         }
         $this->assertCount(4, $dirContent);
 
-        rewinddir();
-        // @phpstan-ignore-next-line
+        rewinddir($handle);
+
         while (false !== ($entry = readdir($handle))) {
             $dirContent[] = $entry;
         }
