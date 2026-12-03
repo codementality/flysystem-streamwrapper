@@ -9,8 +9,10 @@
 
 namespace M2MTech\FlysystemStreamWrapper;
 
+use InvalidArgumentException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\Visibility;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Helper\OwnershipProviderInterface;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Helper\UserGuesser;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 
@@ -18,6 +20,8 @@ final class FlysystemStreamWrapper
 {
     public const LOCK_STORE = 'lock_store';
     public const LOCK_TTL = 'lock_ttl';
+
+    public const OWNERSHIP_PROVIDER = 'ownership_provider';
 
     /** @deprecated 2.0.0 use FlysystemStreamWrapper::IGNORE_VISIBILITY_ERRORS instead */
     public const IGNORE_VISIBILITY_ERROS = 'ignore_visibility_errors';
@@ -44,6 +48,7 @@ final class FlysystemStreamWrapper
 
         self::UID => null,
         self::GID => null,
+        self::OWNERSHIP_PROVIDER => null,
 
         self::VISIBILITY_FILE_PUBLIC => 0644,
         self::VISIBILITY_FILE_PRIVATE => 0600,
@@ -58,7 +63,9 @@ final class FlysystemStreamWrapper
     /** @var array <string, array<string, int|string|bool|null>> */
     public static $config = [];
 
-    /** @param array<string, bool|int|string> $configuration */
+    /**
+     * @param array<string, bool|callable|int|OwnershipProviderInterface|string> $configuration
+     */
     public static function register(
         string $protocol,
         FilesystemOperator $filesystem,
@@ -69,18 +76,73 @@ final class FlysystemStreamWrapper
             return false;
         }
 
-        self::$config[$protocol] = array_merge(self::DEFAULT_CONFIGURATION, $configuration);
+        /** @var array<string, bool|int|string|null> $config */
+        $config = array_merge(self::DEFAULT_CONFIGURATION, $configuration);
+
+        $provider = $configuration[self::OWNERSHIP_PROVIDER] ?? null;
+        unset($config[self::OWNERSHIP_PROVIDER]);
+
+        if (null !== $provider) {
+            [$uid, $gid] = self::resolveOwnership($provider);
+
+            if (null === $config[self::UID]) {
+                $config[self::UID] = $uid;
+            }
+
+            if (null === $config[self::GID]) {
+                $config[self::GID] = $gid;
+            }
+        }
+
+        if (null === $config[self::UID]) {
+            $config[self::UID] = UserGuesser::getUID();
+        }
+
+        if (null === $config[self::GID]) {
+            $config[self::GID] = UserGuesser::getGID();
+        }
+
         self::$filesystems[$protocol] = $filesystem;
-
-        if (null === self::$config[$protocol][self::UID]) {
-            self::$config[$protocol][self::UID] = UserGuesser::getUID();
-        }
-
-        if (null === self::$config[$protocol][self::GID]) {
-            self::$config[$protocol][self::GID] = UserGuesser::getGID();
-        }
+        self::$config[$protocol] = $config;
 
         return stream_wrapper_register($protocol, StreamWrapper::class, $flags);
+    }
+
+    /**
+     * @param mixed $provider
+     *
+     * @return array{0: int, 1: int}
+     */
+    private static function resolveOwnership(mixed $provider): array
+    {
+        $viaInterface = $provider instanceof OwnershipProviderInterface
+            || (is_string($provider) && is_a($provider, OwnershipProviderInterface::class, true));
+
+        if ($viaInterface) {
+            /** @var array{0: int, 1: int} $ownership */
+            $ownership = $provider::getOwnership();
+
+            return [(int) $ownership[0], (int) $ownership[1]];
+        }
+
+        if (is_callable($provider)) {
+            $ownership = $provider();
+
+            if (is_array($ownership)
+                && 2 === count($ownership)
+                && isset($ownership[0], $ownership[1])
+                && is_int($ownership[0])
+                && is_int($ownership[1])
+            ) {
+                return [$ownership[0], $ownership[1]];
+            }
+
+            throw new InvalidArgumentException('ownership_provider callable must return a [uid, gid] pair');
+        }
+
+        throw new InvalidArgumentException(
+            'ownership_provider must be an OwnershipProviderInterface class-string or instance, or a callable'
+        );
     }
 
     public static function unregister(string $protocol): bool

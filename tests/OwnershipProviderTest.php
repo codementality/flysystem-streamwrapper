@@ -123,19 +123,32 @@ class OwnershipProviderTest extends TestCase
 
     public function testInvalidProviderIsRejected(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('ownership_provider must be');
+        try {
+            $this->register([FlysystemStreamWrapper::OWNERSHIP_PROVIDER => 'nope']);
+            $this->fail('register() should have rejected the invalid provider');
+        } catch (\InvalidArgumentException $exception) {
+            $this->assertStringContainsString('ownership_provider must be', $exception->getMessage());
+        }
 
-        $this->register([FlysystemStreamWrapper::OWNERSHIP_PROVIDER => 'nope']);
+        $this->assertNotContains(self::PROTOCOL, FlysystemStreamWrapper::getRegisteredProtocols());
+        $this->assertNotContains(self::PROTOCOL, stream_get_wrappers());
     }
 
     public function testCallableProviderWithInvalidReturnValueIsRejected(): void
     {
-        $this->expectException(\InvalidArgumentException::class);
-        $this->expectExceptionMessage('ownership_provider callable must return');
+        try {
+            $this->register([
+                FlysystemStreamWrapper::OWNERSHIP_PROVIDER => static fn (): int => 42,
+            ]);
+            $this->fail('register() should have rejected the invalid provider return value');
+        } catch (\InvalidArgumentException $exception) {
+            $this->assertStringContainsString(
+                'ownership_provider callable must return',
+                $exception->getMessage()
+            );
+        }
 
-        $this->register([
-            FlysystemStreamWrapper::OWNERSHIP_PROVIDER => static fn (): int => 42,
-        ]);
+        $this->assertNotContains(self::PROTOCOL, FlysystemStreamWrapper::getRegisteredProtocols());
+        $this->assertNotContains(self::PROTOCOL, stream_get_wrappers());
     }
 }
