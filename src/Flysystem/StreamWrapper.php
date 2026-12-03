@@ -9,8 +9,14 @@
 
 namespace M2MTech\FlysystemStreamWrapper\Flysystem;
 
+use Iterator;
+use IteratorIterator;
+use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemException;
+use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
+use League\Flysystem\Visibility;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\StatFailedException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToChangePermissionsException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToWriteException;
 use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
@@ -18,12 +24,18 @@ use Symfony\Component\Lock\Key;
 use Symfony\Component\Lock\Lock;
 use Symfony\Component\Lock\Store\StoreFactory;
 use Throwable;
+use TypeError;
 
-/**
- * @method url_stat(string $path, int $int)
- */
 final class StreamWrapper
 {
+    public const URL_STAT_COMMAND = 'url_stat';
+
+    private const STATS_ZERO = [0, 'dev', 1, 'ino', 3, 'nlink', 6, 'rdev'];
+    private const STATS_MODE = [2, 'mode'];
+    private const STATS_SIZE = [7, 'size'];
+    private const STATS_TIME = [8, 'atime', 9, 'mtime', 10, 'ctime'];
+    private const STATS_MINUS_ONE = [11, 'blksize', 12, 'blocks'];
+
     /** @var FileData */
     private $current;
 
@@ -128,6 +140,178 @@ final class StreamWrapper
     public function stream_stat()
     {
         return $this->url_stat($this->current->path, 0);
+    }
+
+    /** @return array<int|string,int|string>|false */
+    public function url_stat(string $path, int $flags)
+    {
+        $this->current->setPath($path);
+
+        try {
+            return $this->getStat();
+        } catch (FilesystemException $e) {
+            if (($flags & STREAM_URL_STAT_QUIET) !== 0) {
+                return false;
+            }
+
+            $this->triggerError(StatFailedException::atLocation(self::URL_STAT_COMMAND, $path, $e));
+
+            return false;
+        }
+    }
+
+    /**
+     * @return array<int|string,int|string>|false
+     *
+     * @throws FilesystemException
+     */
+    protected function getStat()
+    {
+        $stats = [];
+
+        if ($this->current->workOnLocalCopy && is_resource($this->current->handle)) {
+            $stats = fstat($this->current->handle);
+            if (!$stats) {
+                return false;
+            }
+
+            if ($this->current->filesystem->fileExists($this->current->file)) {
+                [$mode, $size, $time] = $this->getRemoteStats();
+
+                unset($size);
+            }
+        } else {
+            [$mode, $size, $time] = $this->getRemoteStats();
+        }
+
+        foreach (self::STATS_ZERO as $key) {
+            $stats[$key] = 0;
+        }
+
+        foreach (self::STATS_MINUS_ONE as $key) {
+            $stats[$key] = -1;
+        }
+
+        if (isset($mode)) {
+            foreach (self::STATS_MODE as $key) {
+                $stats[$key] = $mode;
+            }
+        }
+
+        if (isset($size)) {
+            foreach (self::STATS_SIZE as $key) {
+                $stats[$key] = $size;
+            }
+        }
+
+        if (isset($time)) {
+            foreach (self::STATS_TIME as $key) {
+                $stats[$key] = $time;
+            }
+        }
+
+        $stats['uid'] = $stats[4] = (int) $this->current->config[FlysystemStreamWrapper::UID];
+        $stats['gid'] = $stats[5] = (int) $this->current->config[FlysystemStreamWrapper::GID];
+
+        return $stats;
+    }
+
+    /**
+     * @throws FilesystemException
+     *
+     * @return array<int,int>
+     */
+    protected function getRemoteStats(): array
+    {
+        $converter = new PortableVisibilityConverter(
+            (int) $this->current->config[FlysystemStreamWrapper::VISIBILITY_FILE_PUBLIC],
+            (int) $this->current->config[FlysystemStreamWrapper::VISIBILITY_FILE_PRIVATE],
+            (int) $this->current->config[FlysystemStreamWrapper::VISIBILITY_DIRECTORY_PUBLIC],
+            (int) $this->current->config[FlysystemStreamWrapper::VISIBILITY_DIRECTORY_PRIVATE],
+            (string) $this->current->config[FlysystemStreamWrapper::VISIBILITY_DEFAULT_FOR_DIRECTORIES]
+        );
+
+        try {
+            $visibility = $this->current->filesystem->visibility($this->current->file);
+        } catch (UnableToRetrieveMetadata | TypeError $e) {
+            if (!$this->current->ignoreVisibilityErrors()) {
+                throw $e;
+            }
+
+            $visibility = Visibility::PUBLIC;
+        }
+
+        $mode = 0;
+        $size = 0;
+        $lastModified = 0;
+
+        try {
+            if ('directory' === $this->current->filesystem->mimeType($this->current->file)) {
+                [$mode, $size, $lastModified] = $this->getRemoteDirectoryStats($converter, $visibility);
+            } else {
+                [$mode, $size, $lastModified] = $this->getRemoteFileStats($converter, $visibility);
+            }
+        } catch (UnableToRetrieveMetadata $e) {
+            if ($this->current->filesystem->directoryExists($this->current->file)) {
+                [$mode, $size, $lastModified] = $this->getRemoteDirectoryStats($converter, $visibility);
+            } elseif ($this->current->filesystem->fileExists($this->current->file)) {
+                [$mode, $size, $lastModified] = $this->getRemoteFileStats($converter, $visibility);
+            } else {
+                throw $e;
+            }
+        }
+
+        return [$mode, $size, $lastModified];
+    }
+
+    /**
+     * @return array<int, int>
+     *
+     * @throws FilesystemException
+     */
+    protected function getRemoteDirectoryStats(PortableVisibilityConverter $converter, string $visibility): array
+    {
+        $mode = 040000 + $converter->forDirectory($visibility);
+        $size = 0;
+
+        $lastModified = $this->getRemoteDirectoryLastModified();
+
+        return [$mode, $size, $lastModified];
+    }
+
+    /**
+     * @return array<int, int>
+     *
+     * @throws FilesystemException
+     */
+    protected function getRemoteFileStats(PortableVisibilityConverter $converter, string $visibility): array
+    {
+        $mode = 0100000 + $converter->forFile($visibility);
+        $size = $this->current->filesystem->fileSize($this->current->file);
+        $lastModified = $this->current->filesystem->lastModified($this->current->file);
+
+        return [$mode, $size, $lastModified];
+    }
+
+    /**
+     * @throws FilesystemException
+     */
+    protected function getRemoteDirectoryLastModified(): int
+    {
+        if (!$this->current->emulateDirectoryLastModified()) {
+            return $this->current->filesystem->lastModified($this->current->file);
+        }
+
+        $lastModified = 0;
+        $listing = $this->current->filesystem->listContents($this->current->file)->getIterator();
+        $dirListing = $listing instanceof Iterator ? $listing : new IteratorIterator($listing);
+
+        /** @var FileAttributes $item */
+        foreach ($dirListing as $item) {
+            $lastModified = max($lastModified, $item->lastModified());
+        }
+
+        return $lastModified;
     }
 
     public function triggerError(FilesystemException $e): bool

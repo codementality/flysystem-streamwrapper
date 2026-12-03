@@ -10,7 +10,7 @@
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
 use League\Flysystem\Visibility;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\UrlStatCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use PHPUnit\Framework\MockObject\MockObject;
 
@@ -28,24 +28,27 @@ class UrlStatTest extends AbstractStreamCommandTestCase
             ->with('test')
             ->willReturn(Visibility::PUBLIC);
 
-        $stats = UrlStatCommand::run($current, self::TEST_PATH, 0);
+        $wrapper = new StreamWrapper($current);
+        $stats = $wrapper->url_stat(self::TEST_PATH, 0);
         $this->assertIsArray($stats);
     }
 
     public function testFailed(): void
     {
         $current = $this->getCurrent();
+        $wrapper = new StreamWrapper($current);
 
-        $this->assertFalse(@UrlStatCommand::run($current, self::TEST_PATH, 0));
+        $this->assertFalse(@$wrapper->url_stat(self::TEST_PATH, 0));
 
         $this->expectErrorWithMessage('Stat failed');
-        UrlStatCommand::run($current, self::TEST_PATH, 0);
+        $wrapper->url_stat(self::TEST_PATH, 0);
     }
 
     public function testSuppressErrorMessage(): void
     {
         $current = $this->getCurrent();
+        $wrapper = new StreamWrapper($current);
 
-        $this->assertFalse(UrlStatCommand::run($current, self::TEST_PATH, STREAM_URL_STAT_QUIET));
+        $this->assertFalse($wrapper->url_stat(self::TEST_PATH, STREAM_URL_STAT_QUIET));
     }
 }
