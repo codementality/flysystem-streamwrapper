@@ -89,4 +89,17 @@ class StreamSetOptionTest extends AbstractFileCommandTestCase
             StreamSetOptionCommand::run($current, STREAM_OPTION_READ_TIMEOUT, 30, 0)
         );
     }
+
+    public function testOptionUnknown(): void
+    {
+        $current = new FileData();
+
+        $file = $this->testDir->createFile(true);
+        $current->handle = fopen($file->local, 'rb');
+        if (!is_resource($current->handle)) {
+            $this->fail();
+        }
+
+        $this->assertFalse(StreamSetOptionCommand::run($current, 999, 0, 0));
+    }
 }

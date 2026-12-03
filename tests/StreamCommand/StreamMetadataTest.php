@@ -129,4 +129,11 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
 
         $this->assertFalse(StreamMetadataCommand::run($current, self::TEST_PATH, $option, 'ignored'));
     }
+
+    public function testMetaAccessCoercesNonIntValue(): void
+    {
+        $current = $this->getCurrent();
+
+        $this->assertTrue(StreamMetadataCommand::run($current, self::TEST_PATH, STREAM_META_ACCESS, '0644'));
+    }
 }

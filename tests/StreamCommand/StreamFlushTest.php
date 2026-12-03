@@ -74,4 +74,41 @@ class StreamFlushTest extends AbstractStreamCommandTestCase
         $this->expectErrorWithMessage('Unable to sync file');
         $wrapper->stream_flush();
     }
+
+    public function testInvalidResourceReturnsFalse(): void
+    {
+        $wrapper = new StreamWrapper();
+
+        $this->assertFalse(@$wrapper->stream_flush());
+    }
+
+    public function testWriteLocalCopyRemoteFailReturnsFalse(): void
+    {
+        $current = $this->getCurrent();
+        $current->handle = fopen('php://temp', 'wb');
+        $current->workOnLocalCopy = true;
+        $wrapper = new StreamWrapper($current);
+
+        /** @var MockObject $filesystem */
+        $filesystem = $current->filesystem;
+        $filesystem->method('writeStream')
+            ->willThrowException(UnableToWriteFile::atLocation(self::TEST_PATH));
+
+        $this->assertFalse(@$wrapper->stream_flush());
+    }
+
+    /** @return array<array<string>> */
+    public static function unknownCommandProvider(): array
+    {
+        return [['stream_unknown']];
+    }
+
+    #[\PHPUnit\Framework\Attributes\DataProvider('unknownCommandProvider')]
+    public function testUnknownCommandReturnsFalse(string $method): void
+    {
+        $current = $this->getCurrent();
+        $wrapper = new StreamWrapper($current);
+
+        $this->assertSame(false, $wrapper->$method());
+    }
 }

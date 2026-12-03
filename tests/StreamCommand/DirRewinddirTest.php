@@ -13,13 +13,16 @@ use League\Flysystem\DirectoryAttributes;
 use League\Flysystem\DirectoryListing;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemException;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotFoundException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\DirOpendirCommand;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\DirReaddirCommand;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\DirRewinddirCommand;
+use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use PHPUnit\Framework\MockObject\MockObject;
 
 class DirRewinddirTest extends AbstractStreamCommandTestCase
 {
+    use Assert;
     public function test(): void
     {
         $current = $this->getCurrentMock();
@@ -45,5 +48,19 @@ class DirRewinddirTest extends AbstractStreamCommandTestCase
         $this->assertSame('two', DirReaddirCommand::run($current));
         $this->assertTrue(DirRewinddirCommand::run($current));
         $this->assertSame('one', DirReaddirCommand::run($current));
+    }
+
+    public function testGetDirThrows(): void
+    {
+        $current = $this->getCurrent();
+        /** @var MockObject $filesystem */
+        $filesystem = $current->filesystem;
+        $filesystem->method('listContents')
+            ->willThrowException(new DirectoryNotFoundException('cannot rewind dir'));
+
+        $this->assertFalse(@DirRewinddirCommand::run($current));
+
+        $this->expectErrorWithMessage('cannot rewind dir');
+        DirRewinddirCommand::run($current);
     }
 }

@@ -86,4 +86,18 @@ class RmdirTest extends AbstractStreamCommandTestCase
         $this->expectErrorWithMessage('/(Could not remove directory|Directory not empty)/');
         RmdirCommand::run($current, $current->path, 0);
     }
+
+    public function testListContentsThrows(): void
+    {
+        $current = $this->getCurrent();
+        /** @var MockObject $filesystem */
+        $filesystem = $current->filesystem;
+        $filesystem->method('listContents')
+            ->willThrowException(UnableToDeleteDirectory::atLocation(self::TEST_PATH));
+
+        $this->assertFalse(@RmdirCommand::run($current, $current->path, 0));
+
+        $this->expectErrorWithMessage('Directory not empty');
+        RmdirCommand::run($current, $current->path, 0);
+    }
 }

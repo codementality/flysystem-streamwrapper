@@ -128,4 +128,11 @@ class StreamLockTest extends AbstractStreamCommandTestCase
 
         $this->assertSame([1, 2], $result);
     }
+
+    public function testUnsupportedOperation(): void
+    {
+        $current = $this->getCurrent();
+
+        $this->assertFalse(StreamLockCommand::run($current, LOCK_NB));
+    }
 }
