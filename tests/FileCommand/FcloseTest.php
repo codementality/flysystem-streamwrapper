@@ -16,12 +16,10 @@ class FcloseTest extends AbstractFileCommandTestCase
     use Assert;
     use DataProvider;
 
-    /**
-     * @dataProvider writeOnlyModeProvider
-     * @dataProvider exclusiveWriteOnlyModeProvider
-     * @dataProvider readWriteModeProvider
-     * @dataProvider exclusiveReadWriteModeProvider
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('writeOnlyModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('exclusiveWriteOnlyModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('readWriteModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('exclusiveReadWriteModeProvider')]
     public function test(string $mode): void
     {
         $file = $this->testDir->createFile();
@@ -33,12 +31,10 @@ class FcloseTest extends AbstractFileCommandTestCase
         $this->assertTrue(fclose($handle));
     }
 
-    /**
-     * @dataProvider writeOnlyModeProvider
-     * @dataProvider exclusiveWriteOnlyModeProvider
-     * @dataProvider readWriteModeProvider
-     * @dataProvider exclusiveReadWriteModeProvider
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('writeOnlyModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('exclusiveWriteOnlyModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('readWriteModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('exclusiveReadWriteModeProvider')]
     public function testFailed(string $mode): void
     {
         $file = $this->testDir->createFile();

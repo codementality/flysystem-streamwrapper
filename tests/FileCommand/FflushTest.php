@@ -17,12 +17,10 @@ class FflushTest extends AbstractFileCommandTestCase
     use Assert;
     use DataProvider;
 
-    /**
-     * @dataProvider writeOnlyModeProvider
-     * @dataProvider exclusiveWriteOnlyModeProvider
-     * @dataProvider readWriteModeProvider
-     * @dataProvider exclusiveReadWriteModeProvider
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('writeOnlyModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('exclusiveWriteOnlyModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('readWriteModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('exclusiveReadWriteModeProvider')]
     public function test(string $mode): void
     {
         $faker = Faker::create();

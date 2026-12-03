@@ -34,7 +34,7 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
         ];
     }
 
-    /** @dataProvider metaAccessProvider */
+    #[\PHPUnit\Framework\Attributes\DataProvider('metaAccessProvider')]
     public function testMetaAccess(string $visibility, int $permission): void
     {
         $current = $this->getCurrent();
@@ -88,7 +88,6 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
         $stats = StreamStatCommand::getRemoteStats($current);
         $this->assertSame(0100644, $stats[0]);
     }
-
 
     public function testVisibilityForDirectoryOnTypeError(): void
     {

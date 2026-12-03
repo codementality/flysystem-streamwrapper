@@ -31,7 +31,7 @@ abstract class AbstractTestObject
     /** @var Faker */
     public $faker;
 
-    public function __construct(TestDirectory $parent = null, string $flysystemSeparator = '/')
+    public function __construct(?TestDirectory $parent = null, string $flysystemSeparator = '/')
     {
         $this->flysystemSeparator = $flysystemSeparator;
 

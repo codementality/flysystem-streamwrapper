@@ -42,7 +42,7 @@ class RmdirTest extends AbstractStreamCommandTestCase
         ];
     }
 
-    /** @dataProvider rootDirectoryProvider */
+    #[\PHPUnit\Framework\Attributes\DataProvider('rootDirectoryProvider')]
     public function testRootDirectory(string $dir): void
     {
         $current = $this->getCurrent();

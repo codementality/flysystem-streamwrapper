@@ -13,11 +13,9 @@ class StreamSetWriteBufferTest extends AbstractFileCommandTestCase
 {
     use DataProvider;
 
-    /**
-     * @dataProvider readOnlyModeProvider
-     * @dataProvider writeOnlyModeProvider
-     * @dataProvider readWriteModeProvider
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('readOnlyModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('writeOnlyModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('readWriteModeProvider')]
     public function test(string $mode): void
     {
         $file = $this->testDir->createFile(true);

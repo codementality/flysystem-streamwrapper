@@ -13,10 +13,8 @@ class FeofTest extends AbstractFileCommandTestCase
 {
     use DataProvider;
 
-    /**
-     * @dataProvider readWriteModeProvider
-     * @dataProvider exclusiveReadWriteModeProvider
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('readWriteModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('exclusiveReadWriteModeProvider')]
     public function testReadWritable(string $mode): void
     {
         $file = $this->testDir->createFile();
@@ -31,10 +29,8 @@ class FeofTest extends AbstractFileCommandTestCase
         fclose($handle);
     }
 
-    /**
-     * @dataProvider readOnlyModeProvider
-     * @dataProvider readWriteModeProvider
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('readOnlyModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('readWriteModeProvider')]
     public function testReadable(string $mode): void
     {
         $file = $this->testDir->createFile(true);

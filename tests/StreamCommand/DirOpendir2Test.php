@@ -24,7 +24,7 @@ class DirOpendir2Test extends AbstractStreamCommandTestCase
 {
     use Assert;
 
-    public function testBrockenGetDir(): void
+    public function testBrokenGetDir(): void
     {
         $filesystem = $this->createMock(FilesystemOperator::class);
             $filesystem

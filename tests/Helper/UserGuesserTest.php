@@ -11,12 +11,11 @@ namespace M2MTech\FlysystemStreamWrapper\Tests\Helper;
 
 use M2MTech\FlysystemStreamWrapper\Flysystem\Helper\UserGuesser;
 use PHPUnit\Framework\TestCase;
+use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 class UserGuesserTest extends TestCase
 {
-    /**
-     * @requires extension posix
-     */
+    #[RequiresPhpExtension('posix')]
     public function test(): void
     {
         $this->assertEquals(posix_getuid(), UserGuesser::getUID());

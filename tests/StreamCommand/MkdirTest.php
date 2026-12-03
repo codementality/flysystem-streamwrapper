@@ -55,7 +55,7 @@ class MkdirTest extends AbstractStreamCommandTestCase
         ];
     }
 
-    /** @dataProvider permissionProvider */
+    #[\PHPUnit\Framework\Attributes\DataProvider('permissionProvider')]
     public function testPermission(string $visibility, int $permission): void
     {
         $current = $this->getCurrent();

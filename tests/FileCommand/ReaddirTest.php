@@ -13,9 +13,7 @@ class ReaddirTest extends AbstractFileCommandTestCase
 {
     use DataProvider;
 
-    /**
-     * @dataProvider trueFalseProvider
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('trueFalseProvider')]
     public function test(bool $useHandle): void
     {
         $dir = $this->testDir->createDirectory(true);

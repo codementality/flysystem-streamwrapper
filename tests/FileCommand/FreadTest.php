@@ -13,10 +13,8 @@ class FreadTest extends AbstractFileCommandTestCase
 {
     use DataProvider;
 
-    /**
-     * @dataProvider readOnlyModeProvider
-     * @dataProvider readWriteModeProvider
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('readOnlyModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('readWriteModeProvider')]
     public function test(string $mode): void
     {
         $file = $this->testDir->createFile(true);

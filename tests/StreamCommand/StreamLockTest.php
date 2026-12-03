@@ -9,24 +9,23 @@
 
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
-use Amp\Parallel\Sync\SerializationException;
-use Amp\Parallel\Sync\SharedMemoryException;
-use Amp\Parallel\Sync\SharedMemoryParcel;
-use Amp\Parallel\Worker\TaskFailureException;
-use Amp\Promise;
+use Amp\Serialization\SerializationException;
+use Amp\Sync\ParcelException;
+use Amp\Sync\PosixSemaphore;
+use Amp\Sync\SemaphoreMutex;
+use Amp\Sync\SharedMemoryParcel;
 use Amp\Sync\SyncException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamLockCommand;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use Throwable;
+use function Amp\async;
+use function Amp\Future\awaitAll;
 use function Amp\ParallelFunctions\parallel;
-use function Amp\Promise\all;
-use function Amp\Promise\wait;
 
 class StreamLockTest extends AbstractStreamCommandTestCase
 {
     use Assert;
 
-    /** @small */
     public function test(): void
     {
         $current = $this->getCurrent();
@@ -43,7 +42,6 @@ class StreamLockTest extends AbstractStreamCommandTestCase
         $this->assertFalse(StreamLockCommand::run($current, LOCK_EX | LOCK_NB));
     }
 
-    /** @medium */
     public function testParallelProcesses(): void
     {
         if (version_compare(PHP_VERSION, '8.1.0') >= 0) {
@@ -51,13 +49,17 @@ class StreamLockTest extends AbstractStreamCommandTestCase
         }
 
         try {
-            $parcel = SharedMemoryParcel::create($id = uniqid('test', true), false);
-        } catch (SharedMemoryException|SyncException $e) {
+            $semaphore = PosixSemaphore::create(1);
+            $parcel = SharedMemoryParcel::create(new SemaphoreMutex($semaphore), false);
+
+            $parcelKey = $parcel->getKey();
+            $semKey = $semaphore->getKey();
+        } catch (ParcelException|SyncException $e) {
             $this->fail('cannot initiate shared memory');
         }
 
         try {
-            $main = parallel(function () use ($id) {
+            $main = parallel(function () use ($parcelKey, $semKey): int {
                 $current = $this->getCurrent();
                 $this->assertTrue(
                     StreamLockCommand::run($current, LOCK_EX | LOCK_NB),
@@ -65,13 +67,13 @@ class StreamLockTest extends AbstractStreamCommandTestCase
                 );
 
                 // tell other process that the file is locked
-                $parcel = SharedMemoryParcel::use($id);
-                yield $parcel->synchronized(function () {
+                $parcel = SharedMemoryParcel::use(new SemaphoreMutex(PosixSemaphore::use($semKey)), $parcelKey);
+                $parcel->synchronized(static function (mixed $value): bool {
                     return true;
                 });
 
                 // wait till other process is waiting vor lock
-                while (yield $parcel->unwrap()) {
+                while ($parcel->unwrap()) {
                     usleep(10000);
                 }
 
@@ -79,9 +81,9 @@ class StreamLockTest extends AbstractStreamCommandTestCase
                 return 1;
             });
 
-            $other = parallel(function () use ($id) {
-                $parcel = SharedMemoryParcel::use($id);
-                while (!yield $parcel->unwrap()) {
+            $other = parallel(function () use ($parcelKey, $semKey): int {
+                $parcel = SharedMemoryParcel::use(new SemaphoreMutex(PosixSemaphore::use($semKey)), $parcelKey);
+                while (!$parcel->unwrap()) {
                     usleep(10000);
                 }
 
@@ -91,7 +93,7 @@ class StreamLockTest extends AbstractStreamCommandTestCase
                     'Other process got lock when it should be owned by main process'
                 );
 
-                yield $parcel->synchronized(function () {
+                $parcel->synchronized(static function (mixed $value): bool {
                     return false;
                 });
 
@@ -108,13 +110,15 @@ class StreamLockTest extends AbstractStreamCommandTestCase
 
         $result = [];
         try {
-            /** @var array<Promise<int>> $promises */
-            $promises = [$main(), $other()];
-            $result = wait(all($promises));
+            [$errors, $values] = awaitAll([async($main), async($other)]);
+
+            foreach ($errors as $error) {
+                $this->fail($error->getMessage());
+            }
+
+            $result = array_values($values);
 
             $parcel->unwrap();
-        } catch (TaskFailureException $e) {
-            $this->fail($e->getOriginalMessage());
         } catch (Throwable $e) {
             $this->fail('timeout reached');
         }

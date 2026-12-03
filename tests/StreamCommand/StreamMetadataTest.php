@@ -40,7 +40,7 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
         ];
     }
 
-    /** @dataProvider metaAccessProvider */
+    #[\PHPUnit\Framework\Attributes\DataProvider('metaAccessProvider')]
     public function testMetaAccess(bool $isDir, string $visibility, int $permissions): void
     {
         $current = $this->getCurrent();
@@ -122,7 +122,7 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
         ];
     }
 
-    /** @dataProvider metaOptionProvider */
+    #[\PHPUnit\Framework\Attributes\DataProvider('metaOptionProvider')]
     public function testNotAvailableMetaOption(int $option): void
     {
         $current = $this->getCurrent();

@@ -13,11 +13,9 @@ class RewindTest extends AbstractFileCommandTestCase
 {
     use DataProvider;
 
-    /**
-     * @dataProvider readOnlyModeProvider
-     * @dataProvider readWriteModeProvider
-     * @dataProvider writeOnlyModeProvider
-     */
+    #[\PHPUnit\Framework\Attributes\DataProvider('readOnlyModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('readWriteModeProvider')]
+    #[\PHPUnit\Framework\Attributes\DataProvider('writeOnlyModeProvider')]
     public function test(string $mode): void
     {
         $file = $this->testDir->createFile(true);
