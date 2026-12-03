@@ -12,7 +12,7 @@ The updates that were made have been recorded in [CHANGELOG.md], and are summari
 * Expanded test coverage (coverage was excellent before, and stands at about 98% currently (excluding trivial Exception classes))
 
 
-This package is intended to be a drop-in replacement for `m2mtech/flysystem-stream-wrapper`, and Usage below remains unchanged.
+This package is a continuation of `m2mtech/flysystem-stream-wrapper`, but it is **not** a drop-in namespace replacement: the PHP namespace has been rebranded from `M2MTech\FlysystemStreamWrapper` to `Codementality\FlysystemStreamWrapper`. Code referencing the old namespace must be updated.
 
 ---
 
@@ -23,7 +23,7 @@ If you're looking for Flysystem 1.x support, check out the [twistor/flysystem-st
 ## Installation
 
 ```bash
-composer require m2mtech/flysystem-stream-wrapper
+composer require codementality/flysystem-streamwrapper
 ```
 
 ## Usage
@@ -71,9 +71,13 @@ FlysystemStreamWrapper::register('fly', $filesystem, [
 ]);
 ```
 
-### Dealing with `is_readable` / `is_writable`
+### File ownership (`fileowner`, `is_readable`, `is_writable`)
 
-Some filesystem functions depend on the `uid` and `gid` of the user executing PHP. Since a reliable cross-platform method to derive these values isn't available, the wrapper attempts to estimate them. If this fails, set them manually:
+The wrapper synthesizes `stat()` results itself, so ownership is reported from configuration only. Unconfigured schemes report `-1` (unknown).
+
+`is_writable()` and `is_readable()` on stream wrappers select the mode-bit triplet by matching the reported `uid`/`gid` against the current process, so for correct results the configured ownership must reflect the user PHP actually runs as.
+
+Set them statically:
 
 ```php
 FlysystemStreamWrapper::register('fly', $filesystem, [
@@ -81,6 +85,32 @@ FlysystemStreamWrapper::register('fly', $filesystem, [
     FlysystemStreamWrapper::GID => 1000,
 ]);
 ```
+
+Or provide them through an **ownership provider**, resolved once at registration time. Accepted forms: a class-string or instance implementing `OwnershipProviderInterface` (its static `getOwnership(): array{0: int, 1: int}` returns `[uid, gid]`), or a callable returning the same pair:
+
+```php
+use Codementality\FlysystemStreamWrapper\FlysystemStreamWrapper;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
+
+class MyOwnershipProvider implements OwnershipProviderInterface
+{
+    public static function getOwnership(): array
+    {
+        return [posix_getuid(), posix_getgid()];
+    }
+}
+
+FlysystemStreamWrapper::register('fly', $filesystem, [
+    FlysystemStreamWrapper::OWNERSHIP_PROVIDER => MyOwnershipProvider::class,
+]);
+```
+
+Explicit `UID`/`GID` values take precedence over a provider.
+
+Two providers ship with the package:
+
+- `Codementality\FlysystemStreamWrapper\UserGuesser\UserGuesser` (from the `codementality/flysystem-user-guesser` sub-split package) determines the uid/gid the process creates files with by inspecting a freshly created temporary file, falling back to `getmyuid()`/`getmygid()`.
+- `Codementality\FlysystemStreamWrapper\OwnershipProvider\FallbackUserGuesser` skips the probe and always reports the script's own uid/gid.
 
 Alternatively, access the parameters for [`PortableVisibilityConverter`](https://flysystem.thephpleague.com/docs/usage/unix-visibility/) directly:
 
@@ -100,10 +130,12 @@ This package was developed using PHP 8.4 and has been tested for compatibility w
 
 To test:
 
-- With PHP installed:
 ```bash
-composer test
+composer test        # the wrapper's own test suite
+composer test-all    # the full suite, including the UserGuesser sub-split package's tests
 ```
+
+The `UserGuesser` ownership provider is developed as a sub-split (`codementality/flysystem-user-guesser`); within this repository it lives under `src/UserGuesser/` and its tests run through `composer test-all`.
 
 ## Changelog
 

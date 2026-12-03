@@ -17,8 +17,37 @@ refactor was carried out as a sequence of atomic, individually-green commits —
 per commit — so each step is reviewable in isolation. Production behaviour is preserved apart from
 one warning-message nuance noted under **Changed**.
 
+This was followed by the ownership-provider restructure: automatic uid/gid detection was removed,
+file ownership became an explicitly configurable concern (`ownership_provider`), the pluggable
+components were decoupled into their own directories/packages, and the PHP namespace was rebranded
+from `M2MTech\FlysystemStreamWrapper` to `Codementality\FlysystemStreamWrapper`.
+
 ### Added
 
+- **Ownership providers** — new `Codementality\FlysystemStreamWrapper\OwnershipProvider` component:
+  `OwnershipProviderInterface` (static `getOwnership(): array{0: int, 1: int}` returning
+  `[uid, gid]`) and the `ownership_provider` configuration option, accepted as an
+  `OwnershipProviderInterface` class-string or instance, or a `callable(): array{0: int, 1: int}`.
+  Providers are resolved exactly once, at registration time, and fill any `uid`/`gid` config
+  values that are still unset; explicit static `uid`/`gid` values take precedence. Invalid
+  providers are rejected with `InvalidArgumentException` before any state is stored —
+  `register()` is atomic and leaves the registry untouched on failure.
+- **`codementality/flysystem-user-guesser` sub-split package** — `UserGuesser` (the temp-file
+  ownership probe, falling back to `getmyuid()`/`getmygid()`) is developed under
+  `src/UserGuesser/` with colocated tests, packaged for separate publication to Packagist, and
+  included here through a path repository. The package's full test run via `composer test-all`
+  (`phpunit.full.xml`) covers it; `composer test` stays scoped to the wrapper itself.
+- **`FallbackUserGuesser`** — now a shipped ownership-provider variant (no longer a test double):
+  it skips the temp-file probe and always reports the script's own `getmyuid()`/`getmygid()`.
+  Both providers extend the new abstract `OwnershipProvider\AbstractUserGuesser`, which
+  implements `OwnershipProviderInterface` and declares the `readOwnership()` probe as the single
+  extension point; the concrete variants know nothing of each other.
+- **Contract copy `Codementality\FlysystemStreamWrapper\Drupal\PhpStreamWrapperInterface`** —
+  a namespaced copy of Drupal core's `PhpStreamWrapperInterface` (stable since 2012; no changes
+  after 2021), carrying strict signatures, which `StreamWrapperBase` implements. This turns any
+  drift in the wrapper's PHP/Drupal method surface into a load-time failure. It also documents
+  the forward-compatibility plan: Drupal's real interface is untyped, so the module's shell
+  wrapper will widen the parameters in delegating overrides.
 - **`EndToEndSmokeTest`** — eight focused tests driving the wrapper through real PHP stream
   functions (`file_put_contents`/`file_get_contents`, `fopen`/`fread`/`ftell`/`fseek`, `stat`,
   `mkdir`/`is_dir`/`scandir`, `rename`, `unlink`, `rmdir`, register/unregister) against a real
@@ -27,6 +56,36 @@ one warning-message nuance noted under **Changed**.
 
 ### Changed
 
+- **BREAKING: namespace rebranded** — `M2MTech\FlysystemStreamWrapper` is now
+  `Codementality\FlysystemStreamWrapper` across all classes, tests and the documented usage.
+  Code referencing the old namespace must be updated; the composer `replace` mapping of
+  `m2mtech/flysystem-stream-wrapper` is unchanged for install-level compatibility.
+- **BREAKING: automatic uid/gid detection removed** — `register()` no longer guesses the
+  process owner via `UserGuesser`. Ownership in synthesized `stat()` results now comes from
+  configuration only: explicit `uid`/`gid` values, an `ownership_provider`, or the new default
+  `-1` (unknown) where previously the process user was reported. The previous behaviour can be
+  restored with `FlysystemStreamWrapper::OWNERSHIP_PROVIDER => UserGuesser::class`. Note that
+  `is_writable()`/`is_readable()` on stream wrappers select the mode-bit triplet by matching the
+  reported uid against the current process, so unconfigured schemes may report not-writable for
+  files the process could write — configure ownership (statically or via a provider) when those
+  semantics matter.
+- **`StreamWrapper` split into base + final concrete** — all stream-handling behaviour moved to
+  the new `abstract StreamWrapperBase` (implementing the contract copy above, with its members
+  `protected` so subclasses can build on it: the `STATS_*` constants, `$current`, and the
+  error helpers). The package's public wrapper is again `final class StreamWrapper extends
+  StreamWrapperBase`; the Drupal module will extend `StreamWrapperBase` instead.   No external
+  behaviour change — `Flysystem\StreamWrapper` keeps its name, namespace and full API.
+- **Native return types** — `stream_stat()` and `url_stat()` now declare `array|false`, and
+  `dir_readdir()` declares `string|false`, natively (previously docblock-only);
+  `stream_cast()` stays docblock-typed (`resource` is not a legal native type keyword).
+- **Pluggable components decoupled from the Flysystem core** — `src/Flysystem/` now contains
+  only the engine (`StreamWrapperBase`, `FileData`, exceptions); the ownership seam lives in
+  `src/OwnershipProvider/` and the probe provider in `src/UserGuesser/`, each with colocated
+  tests (`src/*/tests/`) registered in `phpunit.xml`/`phpunit.full.xml` and their own
+  `autoload-dev` PSR-4 mappings. `src/UserGuesser/` is the extract boundary for the sub-split.
+- **Per-file copyright headers** — the upstream m2m attribution block was removed from all
+  source, test and configuration files; attribution is preserved in `LICENSE.md` (and
+  `src/UserGuesser/LICENSE.md`).
 - **`StreamWrapper`** — every stream-wrapper operation is now a real, named public method
   (`stream_open()`, `stream_read()`, `url_stat()`, `stream_stat()`, `dir_opendir()`,
   `dir_readdir()`, `dir_rewinddir()`, `mkdir()`, `rmdir()`, `rename()`, `unlink()`,
