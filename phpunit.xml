@@ -24,4 +24,24 @@
       <directory>tests</directory>
     </testsuite>
   </testsuites>
+  <source>
+    <include>
+      <directory suffix=".php">src</directory>
+    </include>
+    <exclude>
+      <file>src/Flysystem/Exception/CouldNotDeleteFileException.php</file>
+      <file>src/Flysystem/Exception/CouldNotRemoveDirectoryException.php</file>
+      <file>src/Flysystem/Exception/DirectoryExistsException.php</file>
+      <file>src/Flysystem/Exception/DirectoryNotEmptyException.php</file>
+      <file>src/Flysystem/Exception/DirectoryNotFoundException.php</file>
+      <file>src/Flysystem/Exception/FileNotFoundException.php</file>
+      <file>src/Flysystem/Exception/IsDirectoryException.php</file>
+      <file>src/Flysystem/Exception/IsNotDirectoryException.php</file>
+      <file>src/Flysystem/Exception/RootDirectoryException.php</file>
+      <file>src/Flysystem/Exception/StatFailedException.php</file>
+      <file>src/Flysystem/Exception/UnableToCreateDirectoryException.php</file>
+      <file>src/Flysystem/Exception/UnableToReadException.php</file>
+      <file>src/Flysystem/Exception/UnableToWriteException.php</file>
+    </exclude>
+  </source>
 </phpunit>
