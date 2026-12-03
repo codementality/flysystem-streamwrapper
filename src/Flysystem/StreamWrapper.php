@@ -662,4 +662,15 @@ final class StreamWrapper
 
         return basename($item->path());
     }
+
+    public function dir_rewinddir(): bool
+    {
+        try {
+            $this->getDir();
+        } catch (FilesystemException $e) {
+            return $this->triggerError($e);
+        }
+
+        return true;
+    }
 }
