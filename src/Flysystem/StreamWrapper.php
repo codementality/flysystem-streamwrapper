@@ -17,6 +17,8 @@ use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 use League\Flysystem\Visibility;
+use League\Flysystem\WhitespacePathNormalizer;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\CouldNotRemoveDirectoryException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryExistsException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotFoundException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\FileNotFoundException;
@@ -25,6 +27,7 @@ use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\CouldNotDeleteFileExcepti
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotEmptyException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\IsDirectoryException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\IsNotDirectoryException;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\RootDirectoryException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\StatFailedException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToChangePermissionsException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToCreateDirectoryException;
@@ -759,6 +762,54 @@ final class StreamWrapper
         } catch (FilesystemException $e) {
             return $this->triggerError(
                 UnableToCreateDirectoryException::atLocation(self::MKDIR_COMMAND, $path, $e)
+            );
+        }
+    }
+
+    public const RMDIR_COMMAND = 'rmdir';
+
+    public function rmdir(string $path, int $options): bool
+    {
+        $this->current->setPath($path);
+
+        $n = new WhitespacePathNormalizer();
+        $n->normalizePath($this->current->file);
+        if ('' === $n->normalizePath($this->current->file)) {
+            return $this->triggerError(
+                RootDirectoryException::atLocation(self::RMDIR_COMMAND, $this->current->path)
+            );
+        }
+
+        if (($options & STREAM_MKDIR_RECURSIVE) !== 0) {
+            return $this->deleteDirectory();
+        }
+
+        try {
+            $listing = $this->current->filesystem->listContents($this->current->file);
+        } catch (FilesystemException $e) {
+            return $this->triggerError(
+                DirectoryNotEmptyException::atLocation(self::RMDIR_COMMAND, $this->current->path)
+            );
+        }
+
+        foreach ($listing as $ignored) {
+            return $this->triggerError(
+                DirectoryNotEmptyException::atLocation(self::RMDIR_COMMAND, $this->current->path)
+            );
+        }
+
+        return $this->deleteDirectory();
+    }
+
+    protected function deleteDirectory(): bool
+    {
+        try {
+            $this->current->filesystem->deleteDirectory($this->current->file);
+
+            return true;
+        } catch (FilesystemException $e) {
+            return $this->triggerError(
+                CouldNotRemoveDirectoryException::atLocation(self::RMDIR_COMMAND, $this->current->path, $e)
             );
         }
     }

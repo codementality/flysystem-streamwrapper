@@ -12,7 +12,7 @@ namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 use League\Flysystem\DirectoryListing;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\UnableToDeleteDirectory;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\RmdirCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use PHPUnit\Framework\MockObject\MockObject;
 
@@ -29,7 +29,7 @@ class RmdirTest extends AbstractStreamCommandTestCase
             ->method('deleteDirectory')
             ->with('test');
 
-        $this->assertTrue(RmdirCommand::run($current, $current->path, 0));
+        $this->assertTrue((new StreamWrapper($current))->rmdir($current->path, 0));
     }
 
     /** @return array<array<string>> */
@@ -47,10 +47,10 @@ class RmdirTest extends AbstractStreamCommandTestCase
     {
         $current = $this->getCurrent();
 
-        $this->assertFalse(@RmdirCommand::run($current, self::TEST_PROTOCOL.'://'.$dir, 0));
+        $this->assertFalse(@(new StreamWrapper($current))->rmdir(self::TEST_PROTOCOL.'://'.$dir, 0));
 
         $this->expectErrorWithMessage('Directory is root');
-        RmdirCommand::run($current, self::TEST_PROTOCOL.'://'.$dir, 0);
+        (new StreamWrapper($current))->rmdir(self::TEST_PROTOCOL.'://'.$dir, 0);
     }
 
     public function testRecursive(): void
@@ -63,12 +63,12 @@ class RmdirTest extends AbstractStreamCommandTestCase
                 new FileAttributes('one'),
             ]));
 
-        $this->assertTrue(RmdirCommand::run($current, $current->path, STREAM_MKDIR_RECURSIVE));
+        $this->assertTrue((new StreamWrapper($current))->rmdir($current->path, STREAM_MKDIR_RECURSIVE));
 
-        $this->assertFalse(@RmdirCommand::run($current, $current->path, 0));
+        $this->assertFalse(@(new StreamWrapper($current))->rmdir($current->path, 0));
 
         $this->expectErrorWithMessage('Directory not empty');
-        RmdirCommand::run($current, $current->path, 0);
+        (new StreamWrapper($current))->rmdir($current->path, 0);
     }
 
     public function testRemoteFail(): void
@@ -81,10 +81,10 @@ class RmdirTest extends AbstractStreamCommandTestCase
                 UnableToDeleteDirectory::atLocation(self::TEST_PATH)
             );
 
-        $this->assertFalse(@RmdirCommand::run($current, $current->path, 0));
+        $this->assertFalse(@(new StreamWrapper($current))->rmdir($current->path, 0));
 
         $this->expectErrorWithMessage('/(Could not remove directory|Directory not empty)/');
-        RmdirCommand::run($current, $current->path, 0);
+        (new StreamWrapper($current))->rmdir($current->path, 0);
     }
 
     public function testListContentsThrows(): void
@@ -95,9 +95,9 @@ class RmdirTest extends AbstractStreamCommandTestCase
         $filesystem->method('listContents')
             ->willThrowException(UnableToDeleteDirectory::atLocation(self::TEST_PATH));
 
-        $this->assertFalse(@RmdirCommand::run($current, $current->path, 0));
+        $this->assertFalse(@(new StreamWrapper($current))->rmdir($current->path, 0));
 
         $this->expectErrorWithMessage('Directory not empty');
-        RmdirCommand::run($current, $current->path, 0);
+        (new StreamWrapper($current))->rmdir($current->path, 0);
     }
 }
