@@ -10,6 +10,10 @@
 namespace M2MTech\FlysystemStreamWrapper\Flysystem;
 
 use League\Flysystem\FilesystemException;
+use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
+use Symfony\Component\Lock\Key;
+use Symfony\Component\Lock\Lock;
+use Symfony\Component\Lock\Store\StoreFactory;
 use Throwable;
 
 /**
@@ -251,5 +255,41 @@ final class StreamWrapper
         }
 
         return 0 === fseek($this->current->handle, $offset, $whence);
+    }
+
+    public function stream_lock(int $operation): bool
+    {
+        if (null === $this->current->lockKey) {
+            $this->current->lockKey = new Key($this->current->path);
+        }
+
+        $store = StoreFactory::createStore((string) $this->current->config[FlysystemStreamWrapper::LOCK_STORE]);
+        $lock = new Lock(
+            $this->current->lockKey,
+            $store,
+            (float) $this->current->config[FlysystemStreamWrapper::LOCK_TTL],
+            false
+        );
+
+        switch ($operation) {
+            case LOCK_SH:
+                return $lock->acquireRead(true);
+
+            case LOCK_EX:
+                return $lock->acquire(true);
+
+            case LOCK_UN:
+                $lock->release();
+
+                return true;
+
+            case LOCK_SH | LOCK_NB:
+                return $lock->acquireRead();
+
+            case LOCK_EX | LOCK_NB:
+                return $lock->acquire();
+        }
+
+        return false;
     }
 }

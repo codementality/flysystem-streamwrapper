@@ -15,7 +15,7 @@ use Amp\Sync\PosixSemaphore;
 use Amp\Sync\SemaphoreMutex;
 use Amp\Sync\SharedMemoryParcel;
 use Amp\Sync\SyncException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamLockCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use Throwable;
 use function Amp\async;
@@ -31,16 +31,16 @@ class StreamLockTest extends AbstractStreamCommandTestCase
     {
         $current = $this->getCurrent();
 
-        $this->assertTrue(StreamLockCommand::run($current, LOCK_EX));
-        $this->assertTrue(StreamLockCommand::run($current, LOCK_EX));
+        $this->assertTrue((new StreamWrapper($current))->stream_lock(LOCK_EX));
+        $this->assertTrue((new StreamWrapper($current))->stream_lock(LOCK_EX));
 
         $other = $this->getCurrent();
-        $this->assertFalse(StreamLockCommand::run($other, LOCK_EX | LOCK_NB));
+        $this->assertFalse((new StreamWrapper($other))->stream_lock(LOCK_EX | LOCK_NB));
 
-        $this->assertTrue(StreamLockCommand::run($current, LOCK_UN));
-        $this->assertTrue(StreamLockCommand::run($other, LOCK_EX));
+        $this->assertTrue((new StreamWrapper($current))->stream_lock(LOCK_UN));
+        $this->assertTrue((new StreamWrapper($other))->stream_lock(LOCK_EX));
 
-        $this->assertFalse(StreamLockCommand::run($current, LOCK_EX | LOCK_NB));
+        $this->assertFalse((new StreamWrapper($current))->stream_lock(LOCK_EX | LOCK_NB));
     }
 
     #[IgnoreDeprecations]
@@ -64,7 +64,7 @@ class StreamLockTest extends AbstractStreamCommandTestCase
             $main = parallel(function () use ($parcelKey, $semKey): int {
                 $current = $this->getCurrent();
                 $this->assertTrue(
-                    StreamLockCommand::run($current, LOCK_EX | LOCK_NB),
+                    (new StreamWrapper($current))->stream_lock(LOCK_EX | LOCK_NB),
                     'Main process could not get lock'
                 );
 
@@ -91,7 +91,7 @@ class StreamLockTest extends AbstractStreamCommandTestCase
 
                 $other = $this->getCurrent();
                 $this->assertFalse(
-                    StreamLockCommand::run($other, LOCK_EX | LOCK_NB),
+                    (new StreamWrapper($other))->stream_lock(LOCK_EX | LOCK_NB),
                     'Other process got lock when it should be owned by main process'
                 );
 
@@ -100,7 +100,7 @@ class StreamLockTest extends AbstractStreamCommandTestCase
                 });
 
                 $this->assertTrue(
-                    StreamLockCommand::run($other, LOCK_EX),
+                    (new StreamWrapper($other))->stream_lock(LOCK_EX),
                     'Other process could not get lock'
                 );
 
@@ -133,6 +133,6 @@ class StreamLockTest extends AbstractStreamCommandTestCase
     {
         $current = $this->getCurrent();
 
-        $this->assertFalse(StreamLockCommand::run($current, LOCK_NB));
+        $this->assertFalse((new StreamWrapper($current))->stream_lock(LOCK_NB));
     }
 }
