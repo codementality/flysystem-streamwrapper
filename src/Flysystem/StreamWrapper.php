@@ -58,21 +58,6 @@ final class StreamWrapper
         $this->current = $current ?? new FileData();
     }
 
-    /**
-     * @param array<int|string> $args
-     *
-     * @return array<int|string,int|string>|string|bool
-     */
-    public function __call(string $method, array $args)
-    {
-        $class = __NAMESPACE__.'\\StreamCommand\\'.str_replace('_', '', ucwords($method, '_')).'Command';
-        if (class_exists($class)) {
-            return $class::run($this->current, ...$args);
-        }
-
-        return false;
-    }
-
     /** @var resource */
     public $context;
 

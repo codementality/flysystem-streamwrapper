@@ -79,14 +79,6 @@ class StreamFlushTest extends AbstractStreamCommandTestCase
         $this->assertStringContainsString('Unable to sync file', $warnings[0][1]);
     }
 
-    public function testUnknownCommandDispatchReturnsFalse(): void
-    {
-        $current = $this->getCurrent();
-        $wrapper = new StreamWrapper($current);
-
-        $this->assertSame(false, $wrapper->__call('stream_unknown', []));
-    }
-
     /**
      * Runs a callback with a local error handler that records trigger_error()
      * warnings instead of surfacing them. This lets a test assert BOTH the
