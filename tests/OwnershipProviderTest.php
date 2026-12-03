@@ -12,7 +12,7 @@ namespace M2MTech\FlysystemStreamWrapper\Tests;
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Helper\OwnershipProviderInterface;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Helper\UserGuesser;
+use M2MTech\FlysystemStreamWrapper\Tests\Fixtures\TestUserGuesser;
 use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Helper\FixedOwnershipProvider;
 use PHPUnit\Framework\TestCase;
@@ -101,9 +101,9 @@ class OwnershipProviderTest extends TestCase
         $this->assertSame(['uid' => 3333, 'gid' => 4444], $this->reportedOwnership());
     }
 
-    public function testUserGuesserAsProvider(): void
+    public function testGuesserFixtureAsProvider(): void
     {
-        $this->register([FlysystemStreamWrapper::OWNERSHIP_PROVIDER => UserGuesser::class]);
+        $this->register([FlysystemStreamWrapper::OWNERSHIP_PROVIDER => TestUserGuesser::class]);
 
         $ownership = $this->reportedOwnership();
         $this->assertSame((int) getmyuid(), $ownership['uid']);
