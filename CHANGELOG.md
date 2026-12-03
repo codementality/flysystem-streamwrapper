@@ -8,6 +8,44 @@ reproduced for continuity; the fork point is **1.4.1** (`m2mtech/flysystem-strea
 original maintainer file is retained, unmodified, as [CHANGELOG_M2MTECH.md](CHANGELOG_M2MTECH.md)
 for historical context.
 
+## [Unreleased]
+
+A structural refactor of `StreamWrapper` to prepare the class for use as the stream wrapper of a
+Drupal module: every `Flysystem\StreamCommand\*` class was merged into `StreamWrapper` as instance
+methods, and the `__call()` magic dispatch and all static command methods were eliminated. The
+refactor was carried out as a sequence of atomic, individually-green commits — one merged command
+per commit — so each step is reviewable in isolation. Production behaviour is preserved apart from
+one warning-message nuance noted under **Changed**.
+
+### Added
+
+- **`EndToEndSmokeTest`** — eight focused tests driving the wrapper through real PHP stream
+  functions (`file_put_contents`/`file_get_contents`, `fopen`/`fread`/`ftell`/`fseek`, `stat`,
+  `mkdir`/`is_dir`/`scandir`, `rename`, `unlink`, `rmdir`, register/unregister) against a real
+  `LocalFilesystemAdapter`, in a uniquely-namespaced temp directory per run. Intended as the
+  foundation for a future adapter integration suite (S3, AsyncAws S3, SFTP).
+
+### Changed
+
+- **`StreamWrapper`** — every stream-wrapper operation is now a real, named public method
+  (`stream_open()`, `stream_read()`, `url_stat()`, `stream_stat()`, `dir_opendir()`,
+  `dir_readdir()`, `dir_rewinddir()`, `mkdir()`, `rmdir()`, `rename()`, `unlink()`,
+  `stream_metadata()`, `stream_lock()`, and the rest); shared logic moved in as supporting
+  methods (`getStat()`, `getRemoteStats()` public; `getDir()`, `deleteDirectory()`,
+  `getRemoteDirectoryStats()`, `getRemoteFileStats()`, `getRemoteDirectoryLastModified()`,
+  `collectErrorMessage()` protected; `triggerError()` public). The `__call()` dispatcher, the
+  `@method url_stat(...)` doc tag, the `Flysystem\StreamCommand` namespace (20 command classes and
+  the `ExceptionHandler` trait) are all gone — the class contains no magic and no static methods,
+  and is ready to implement `Drupal\Core\StreamWrapper\StreamWrapperInterface`.
+- **`stream_stat()`** no longer routes through `url_stat()`: a failing `stream_stat` warning now
+  carries the `stream_stat` location instead of `url_stat` (all tests assert only the
+  `Stat failed` substring; no functional change).
+- **`StreamCommand` test suite** — rewritten to exercise `StreamWrapper`'s instance methods
+  directly (`new StreamWrapper($current)` + the named method), preserving every assertion,
+  data provider, mock expectation, and warning check; one test covering the removed `__call()`
+  unknown-command edge path is obsolete and was dropped (suite: 364 → 363 tests, 1042 assertions,
+  phpstan clean, plus the 8 smoke tests).
+
 ## [Release v3.0.0]
 
 A test-suite hardening pass ahead of the planned major refactor, together with three production bug
