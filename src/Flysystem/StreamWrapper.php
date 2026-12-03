@@ -10,16 +10,14 @@
 namespace M2MTech\FlysystemStreamWrapper\Flysystem;
 
 use League\Flysystem\FilesystemException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\ExceptionHandler;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamWriteCommand;
+use Throwable;
 
 /**
  * @method url_stat(string $path, int $int)
  */
 final class StreamWrapper
 {
-    use ExceptionHandler;
-
     /** @var FileData */
     private $current;
 
@@ -67,7 +65,7 @@ final class StreamWrapper
                 $this->current->filesystem->writeStream($this->current->file, $this->current->handle);
             } catch (FilesystemException $e) {
                 trigger_error(
-                    'stream_close('.$this->current->path.') Unable to sync file : '.self::collectErrorMessage($e),
+                    'stream_close('.$this->current->path.') Unable to sync file : '.$this->collectErrorMessage($e),
                     E_USER_WARNING
                 );
             }
@@ -102,7 +100,7 @@ final class StreamWrapper
                 $this->current->filesystem->writeStream($this->current->file, $this->current->handle);
             } catch (FilesystemException $e) {
                 trigger_error(
-                    'stream_flush('.$this->current->path.') Unable to sync file : '.self::collectErrorMessage($e),
+                    'stream_flush('.$this->current->path.') Unable to sync file : '.$this->collectErrorMessage($e),
                     E_USER_WARNING
                 );
                 $success = false;
@@ -124,6 +122,24 @@ final class StreamWrapper
     public function stream_stat()
     {
         return $this->url_stat($this->current->path, 0);
+    }
+
+    public function triggerError(FilesystemException $e): bool
+    {
+        trigger_error($this->collectErrorMessage($e), E_USER_WARNING);
+
+        return false;
+    }
+
+    protected function collectErrorMessage(Throwable $e): string
+    {
+        $message = $e->getMessage();
+        $previous = $e->getPrevious();
+        if (!$previous instanceof Throwable) {
+            return $message;
+        }
+
+        return $message.' : '.$this->collectErrorMessage($previous);
     }
 
     public function stream_write(string $data): int
