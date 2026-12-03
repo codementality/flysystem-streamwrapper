@@ -1,19 +1,24 @@
 {
-    "name": "m2mtech/flysystem-stream-wrapper",
+    "name": "codementality/flysystem-streamwrapper",
     "type": "library",
-    "description": "A stream wrapper for Flysystem V2 & V3.",
+    "description": "Forked from A stream wrapper for Flysystem V2 & V3.",
     "keywords": [
         "flysystem",
         "streamwrapper",
         "stream-wrapper"
     ],
-    "homepage": "https://github.com/m2mtech/flysystem-stream-wrapper",
+    "homepage": "https://github.com/codementality/flysystem-streamwrapper",
     "license": "MIT",
     "authors": [
         {
             "name": "Martin Mandl",
             "email": "tech@m2m.at",
             "homepage": "https://cms.m2m.at",
+            "role": "Developer"
+        },
+        {
+            "name": "Lisa Harrison",
+            "email": "lisa@codementality.net",
             "role": "Developer"
         }
     ],
@@ -24,7 +29,7 @@
         "symfony/lock": "^5.3|^6.0|^7.0|^8.0"
     },
     "replace": {
-        "twistor/flysystem-stream-wrapper": "v1.0.9"
+        "m2mtech/flysystem-stream-wrapper": "1.4.1"
     },
     "require-dev": {
         "ext-intl": "*",
