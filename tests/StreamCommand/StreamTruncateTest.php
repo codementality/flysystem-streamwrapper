@@ -10,7 +10,7 @@
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamTruncateCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use PHPUnit\Framework\TestCase;
 
 class StreamTruncateTest extends TestCase
@@ -18,8 +18,9 @@ class StreamTruncateTest extends TestCase
     public function test(): void
     {
         $current = new FileData();
+        $wrapper = new StreamWrapper($current);
 
-        $this->assertFalse(StreamTruncateCommand::run($current, 42));
+        $this->assertFalse($wrapper->stream_truncate(42));
 
         $current->handle = fopen('php://temp', 'wb+');
         if (!is_resource($current->handle)) {
@@ -27,12 +28,12 @@ class StreamTruncateTest extends TestCase
         }
 
         fwrite($current->handle, 'test');
-        $this->assertTrue(StreamTruncateCommand::run($current, 2));
+        $this->assertTrue($wrapper->stream_truncate(2));
 
         fseek($current->handle, 0, SEEK_END);
         $this->assertSame(2, ftell($current->handle));
 
-        $this->assertTrue(StreamTruncateCommand::run($current, 42));
+        $this->assertTrue($wrapper->stream_truncate(42));
 
         rewind($current->handle);
         $content = (string) fread($current->handle, 1024);

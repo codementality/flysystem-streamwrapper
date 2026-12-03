@@ -194,4 +194,13 @@ final class StreamWrapper
     {
         return $this->current->handle;
     }
+
+    public function stream_truncate(int $new_size): bool
+    {
+        if (!is_resource($this->current->handle) || $new_size < 0) {
+            return false;
+        }
+
+        return ftruncate($this->current->handle, $new_size);
+    }
 }
