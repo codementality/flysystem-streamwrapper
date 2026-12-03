@@ -10,7 +10,7 @@
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamTellCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use PHPUnit\Framework\TestCase;
 
 class StreamTellTest extends TestCase
@@ -18,8 +18,9 @@ class StreamTellTest extends TestCase
     public function test(): void
     {
         $current = new FileData();
+        $wrapper = new StreamWrapper($current);
 
-        $this->assertSame(0, StreamTellCommand::run($current));
+        $this->assertSame(0, $wrapper->stream_tell());
 
         $current->handle = fopen(__FILE__, 'rb');
         if (!is_resource($current->handle)) {
@@ -27,10 +28,10 @@ class StreamTellTest extends TestCase
         }
 
         fread($current->handle, 42);
-        $this->assertSame(42, StreamTellCommand::run($current));
+        $this->assertSame(42, $wrapper->stream_tell());
 
         $current->alwaysAppend = true;
         $current->writeOnly = true;
-        $this->assertSame(0, StreamTellCommand::run($current));
+        $this->assertSame(0, $wrapper->stream_tell());
     }
 }

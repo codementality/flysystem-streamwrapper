@@ -161,4 +161,17 @@ final class StreamWrapper
 
         return (string) fread($this->current->handle, $count);
     }
+
+    public function stream_tell(): int
+    {
+        if (!is_resource($this->current->handle)) {
+            return 0;
+        }
+
+        if ($this->current->alwaysAppend && $this->current->writeOnly) {
+            return 0;
+        }
+
+        return (int) ftell($this->current->handle);
+    }
 }
