@@ -231,4 +231,13 @@ final class StreamWrapper
 
         return false;
     }
+
+    public function stream_seek(int $offset, int $whence = SEEK_SET): bool
+    {
+        if (!is_resource($this->current->handle)) {
+            return false;
+        }
+
+        return 0 === fseek($this->current->handle, $offset, $whence);
+    }
 }

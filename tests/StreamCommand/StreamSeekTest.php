@@ -10,7 +10,7 @@
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamSeekCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use PHPUnit\Framework\TestCase;
 
 class StreamSeekTest extends TestCase
@@ -18,8 +18,9 @@ class StreamSeekTest extends TestCase
     public function test(): void
     {
         $current = new FileData();
+        $wrapper = new StreamWrapper($current);
 
-        $this->assertFalse(StreamSeekCommand::run($current, 0));
+        $this->assertFalse($wrapper->stream_seek(0));
 
         $end = filesize(__FILE__);
         $current->handle = fopen(__FILE__, 'rb');
@@ -27,13 +28,13 @@ class StreamSeekTest extends TestCase
             $this->fail();
         }
 
-        $this->assertTrue(StreamSeekCommand::run($current, 23));
+        $this->assertTrue($wrapper->stream_seek(23));
         $this->assertSame(23, ftell($current->handle));
 
-        $this->assertTrue(StreamSeekCommand::run($current, 23, SEEK_CUR));
+        $this->assertTrue($wrapper->stream_seek(23, SEEK_CUR));
         $this->assertSame(2 * 23, ftell($current->handle));
 
-        $this->assertTrue(StreamSeekCommand::run($current, -23, SEEK_END));
+        $this->assertTrue($wrapper->stream_seek(-23, SEEK_END));
         $this->assertSame($end - 23, ftell($current->handle));
     }
 }
