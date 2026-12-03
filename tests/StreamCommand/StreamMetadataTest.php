@@ -12,7 +12,7 @@ namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 use League\Flysystem\UnableToSetVisibility;
 use League\Flysystem\UnableToWriteFile;
 use League\Flysystem\Visibility;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamMetadataCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use PHPUnit\Framework\MockObject\MockObject;
 
@@ -25,7 +25,7 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
         $current = $this->getCurrent();
 
         $this->assertTrue(
-            StreamMetadataCommand::run($current, self::TEST_PATH, STREAM_META_TOUCH, 'ignored')
+            (new StreamWrapper($current))->stream_metadata(self::TEST_PATH, STREAM_META_TOUCH, 'ignored')
         );
     }
 
@@ -55,7 +55,7 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
         }
 
         $this->assertTrue(
-            StreamMetadataCommand::run($current, self::TEST_PATH, STREAM_META_ACCESS, $permissions)
+            (new StreamWrapper($current))->stream_metadata(self::TEST_PATH, STREAM_META_ACCESS, $permissions)
         );
     }
 
@@ -68,11 +68,11 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
             ->willThrowException(UnableToSetVisibility::atLocation($current->path));
 
         $this->assertFalse(
-            @StreamMetadataCommand::run($current, self::TEST_PATH, STREAM_META_ACCESS, 0600)
+            @(new StreamWrapper($current))->stream_metadata(self::TEST_PATH, STREAM_META_ACCESS, 0600)
         );
 
         $this->expectErrorWithMessage('Unable to change permissions');
-        StreamMetadataCommand::run($current, self::TEST_PATH, STREAM_META_ACCESS, 0600);
+        (new StreamWrapper($current))->stream_metadata(self::TEST_PATH, STREAM_META_ACCESS, 0600);
     }
 
     public function testMetaTouch(): void
@@ -85,13 +85,13 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
             ->with('test', '');
 
         $this->assertTrue(
-            StreamMetadataCommand::run($current, self::TEST_PATH, STREAM_META_TOUCH, 'ignored')
+            (new StreamWrapper($current))->stream_metadata(self::TEST_PATH, STREAM_META_TOUCH, 'ignored')
         );
 
         $filesystem->method('fileExists')->willReturn(true);
 
         $this->assertTrue(
-            StreamMetadataCommand::run($current, self::TEST_PATH, STREAM_META_TOUCH, 'ignored')
+            (new StreamWrapper($current))->stream_metadata(self::TEST_PATH, STREAM_META_TOUCH, 'ignored')
         );
     }
 
@@ -104,11 +104,11 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
             ->willThrowException(UnableToWriteFile::atLocation($current->path));
 
         $this->assertFalse(
-            @StreamMetadataCommand::run($current, self::TEST_PATH, STREAM_META_TOUCH, 'ignored')
+            @(new StreamWrapper($current))->stream_metadata(self::TEST_PATH, STREAM_META_TOUCH, 'ignored')
         );
 
         $this->expectErrorWithMessage('Unable to write to file');
-        StreamMetadataCommand::run($current, self::TEST_PATH, STREAM_META_TOUCH, 'ignored');
+        (new StreamWrapper($current))->stream_metadata(self::TEST_PATH, STREAM_META_TOUCH, 'ignored');
     }
 
     /** @return array<array<int>> */
@@ -127,13 +127,13 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
     {
         $current = $this->getCurrent();
 
-        $this->assertFalse(StreamMetadataCommand::run($current, self::TEST_PATH, $option, 'ignored'));
+        $this->assertFalse((new StreamWrapper($current))->stream_metadata(self::TEST_PATH, $option, 'ignored'));
     }
 
     public function testMetaAccessCoercesNonIntValue(): void
     {
         $current = $this->getCurrent();
 
-        $this->assertTrue(StreamMetadataCommand::run($current, self::TEST_PATH, STREAM_META_ACCESS, '0644'));
+        $this->assertTrue((new StreamWrapper($current))->stream_metadata(self::TEST_PATH, STREAM_META_ACCESS, '0644'));
     }
 }

@@ -13,7 +13,7 @@ use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnableToSetVisibility;
 use League\Flysystem\Visibility;
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamMetadataCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamStatCommand;
 use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
@@ -49,7 +49,7 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
         ;
 
         $this->assertTrue(
-            StreamMetadataCommand::run($current, self::TEST_PATH, STREAM_META_ACCESS, $permission)
+            (new StreamWrapper($current))->stream_metadata(self::TEST_PATH, STREAM_META_ACCESS, $permission)
         );
     }
 

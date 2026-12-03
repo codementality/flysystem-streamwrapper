@@ -10,6 +10,9 @@
 namespace M2MTech\FlysystemStreamWrapper\Flysystem;
 
 use League\Flysystem\FilesystemException;
+use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToChangePermissionsException;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToWriteException;
 use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use Symfony\Component\Lock\Key;
 use Symfony\Component\Lock\Lock;
@@ -291,5 +294,59 @@ final class StreamWrapper
         }
 
         return false;
+    }
+
+    public const METADATA_COMMAND = 'stream_metadata';
+
+    /** @param mixed $value */
+    public function stream_metadata(string $path, int $option, $value): bool
+    {
+        $this->current->setPath($path);
+        $filesystem = $this->current->filesystem;
+        $file = $this->current->file;
+
+        switch ($option) {
+            case STREAM_META_ACCESS:
+                if (!is_int($value)) {
+                    /* @phpstan-ignore-next-line */
+                    $value = (int) $value;
+                }
+
+                $converter = new PortableVisibilityConverter();
+                $visibility = is_dir($path) ? $converter->inverseForDirectory($value) : $converter->inverseForFile($value);
+
+                try {
+                    $filesystem->setVisibility($file, $visibility);
+                } catch (FilesystemException $e) {
+                    if (!$this->current->ignoreVisibilityErrors()) {
+                        return $this->triggerError(UnableToChangePermissionsException::atLocation(
+                            self::METADATA_COMMAND,
+                            $this->current->path,
+                            decoct($value),
+                            $e
+                        ));
+                    }
+                }
+
+                return true;
+
+            case STREAM_META_TOUCH:
+                try {
+                    if (!$filesystem->fileExists($file)) {
+                        $filesystem->write($file, '');
+                    }
+                } catch (FilesystemException $e) {
+                    return $this->triggerError(UnableToWriteException::atLocation(
+                        self::METADATA_COMMAND,
+                        $this->current->path,
+                        $e
+                    ));
+                }
+
+                return true;
+
+            default:
+                return false;
+        }
     }
 }
