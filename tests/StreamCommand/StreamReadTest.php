@@ -10,7 +10,7 @@
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamReadCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use PHPUnit\Framework\TestCase;
 
 class StreamReadTest extends TestCase
@@ -18,14 +18,15 @@ class StreamReadTest extends TestCase
     public function test(): void
     {
         $current = new FileData();
-        $this->assertEmpty(StreamReadCommand::run($current, 42));
+        $wrapper = new StreamWrapper($current);
+        $this->assertEmpty($wrapper->stream_read(42));
 
         $current->writeOnly = true;
         $current->handle = fopen(__FILE__, 'rb');
-        $this->assertEmpty(StreamReadCommand::run($current, 42));
+        $this->assertEmpty($wrapper->stream_read(42));
 
         $current->writeOnly = false;
-        $content = StreamReadCommand::run($current, 42);
+        $content = $wrapper->stream_read(42);
         $this->assertSame(42, strlen($content));
     }
 }

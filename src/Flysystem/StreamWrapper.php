@@ -152,4 +152,13 @@ final class StreamWrapper
 
         return $size;
     }
+
+    public function stream_read(int $count): string
+    {
+        if ($this->current->writeOnly || !is_resource($this->current->handle) || $count < 1) {
+            return '';
+        }
+
+        return (string) fread($this->current->handle, $count);
+    }
 }
