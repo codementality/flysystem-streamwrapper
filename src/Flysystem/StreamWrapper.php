@@ -16,8 +16,11 @@ use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 use League\Flysystem\Visibility;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\FileNotFoundException;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\InvalidStreamModeException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\StatFailedException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToChangePermissionsException;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToReadException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToWriteException;
 use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use Symfony\Component\Lock\Key;
@@ -540,5 +543,77 @@ final class StreamWrapper
             default:
                 return false;
         }
+    }
+
+    public const OPEN_COMMAND = 'stream_open';
+
+    public function stream_open(string $path, string $mode, int $options, ?string &$openedPath): bool
+    {
+        $this->current->setPath($path);
+        $filesystem = $this->current->filesystem;
+        $file = $this->current->file;
+
+        if (!preg_match('/^[rwacx](\+b?|b\+?)?$/', $mode)) {
+            return $this->triggerError(InvalidStreamModeException::atLocation(
+                self::OPEN_COMMAND,
+                $this->current->path,
+                $mode
+            ));
+        }
+
+        $this->current->writeOnly = !strpos($mode, '+');
+        try {
+            if ('r' === $mode[0] && $this->current->writeOnly) {
+                $this->current->handle = $filesystem->readStream($file);
+                $this->current->workOnLocalCopy = false;
+                $this->current->writeOnly = false;
+            } else {
+                $this->current->handle = fopen('php://temp', 'w+b');
+                $this->current->workOnLocalCopy = true;
+
+                if ('w' !== $mode[0] && $filesystem->fileExists($file)) {
+                    if ('x' === $mode[0]) {
+                        throw UnableToWriteException::atLocation(self::OPEN_COMMAND, $this->current->path);
+                    }
+
+                    $result = false;
+                    if (is_resource($this->current->handle)) {
+                        $result = stream_copy_to_stream($filesystem->readStream($file), $this->current->handle);
+                    }
+                    if (!$result) {
+                        throw UnableToWriteException::atLocation(self::OPEN_COMMAND, $this->current->path);
+                    }
+                }
+            }
+
+            $this->current->alwaysAppend = 'a' === $mode[0];
+            if (is_resource($this->current->handle) && !$this->current->alwaysAppend) {
+                @rewind($this->current->handle);
+            }
+        } catch (FilesystemException $e) {
+            if (($options & STREAM_REPORT_ERRORS) !== 0) {
+                return $this->triggerError(UnableToReadException::atLocation(
+                    self::OPEN_COMMAND,
+                    $this->current->path,
+                    $e
+                ));
+            }
+
+            return false;
+        }
+
+        if ($this->current->handle && $options & STREAM_USE_PATH) {
+            $openedPath = $path;
+        }
+
+        if (is_resource($this->current->handle)) {
+            return true;
+        }
+
+        if (($options & STREAM_REPORT_ERRORS) !== 0) {
+            return $this->triggerError(FileNotFoundException::atLocation(self::OPEN_COMMAND, $this->current->path));
+        }
+
+        return false;
     }
 }
