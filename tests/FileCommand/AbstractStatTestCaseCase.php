@@ -48,8 +48,8 @@ abstract class AbstractStatTestCaseCase extends AbstractFileCommandTestCase
             $stats[$key] = $time;
         }
 
-        $stats['uid'] = $stats[4] = getmyuid();
-        $stats['gid'] = $stats[5] = getmygid();
+        $stats['uid'] = $stats[4] = AbstractFileCommandTestCase::TEST_UID;
+        $stats['gid'] = $stats[5] = AbstractFileCommandTestCase::TEST_GID;
 
         return $stats;
     }

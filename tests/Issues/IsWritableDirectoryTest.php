@@ -9,12 +9,26 @@
 
 namespace M2MTech\FlysystemStreamWrapper\Tests\Issues;
 
+use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use M2MTech\FlysystemStreamWrapper\Tests\FileCommand\AbstractFileCommandTestCase;
 
 class IsWritableDirectoryTest extends AbstractFileCommandTestCase
 {
     use Assert;
+
+    /**
+     * is_writable() on a stream wrapper selects the mode-bit triplet by
+     * matching the reported uid/gid against the current process, so the
+     * configured ownership must reflect the writing process.
+     */
+    protected function getConfiguration(): array
+    {
+        return [
+            FlysystemStreamWrapper::UID => (int) getmyuid(),
+            FlysystemStreamWrapper::GID => (int) getmygid(),
+        ];
+    }
 
     public function test(): void
     {

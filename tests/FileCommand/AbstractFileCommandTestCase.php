@@ -18,8 +18,27 @@ use PHPUnit\Framework\TestCase;
 
 abstract class AbstractFileCommandTestCase extends TestCase
 {
+    public const TEST_UID = 12345;
+    public const TEST_GID = 12345;
+
     /** @var TestDirectory */
     protected $testDir;
+
+    /**
+     * Filesystem configuration for the registered test protocol.
+     *
+     * Override in subclasses that need different ownership settings, e.g. to
+     * match the current process for is_writable() semantics.
+     *
+     * @return array<string, int>
+     */
+    protected function getConfiguration(): array
+    {
+        return [
+            FlysystemStreamWrapper::UID => self::TEST_UID,
+            FlysystemStreamWrapper::GID => self::TEST_GID,
+        ];
+    }
 
     public function setUp(): void
     {
@@ -28,7 +47,7 @@ abstract class AbstractFileCommandTestCase extends TestCase
         $this->testDir = new TestRootDirectory();
         mkdir($this->testDir->local);
         $filesystem = new Filesystem(new LocalFilesystemAdapter($this->testDir->local));
-        FlysystemStreamWrapper::register(TestRootDirectory::FLYSYSTEM, $filesystem);
+        FlysystemStreamWrapper::register(TestRootDirectory::FLYSYSTEM, $filesystem, $this->getConfiguration());
     }
 
     public function tearDown(): void

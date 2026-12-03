@@ -18,7 +18,7 @@ class FilegroupTest extends AbstractFileCommandTestCase
     public function test(): void
     {
         $file = $this->testDir->createFile(true);
-        $this->assertSame(filegroup($file->local), filegroup($file->flysystem));
+        $this->assertSame(self::TEST_GID, filegroup($file->flysystem));
     }
 
     public function testFailed(): void

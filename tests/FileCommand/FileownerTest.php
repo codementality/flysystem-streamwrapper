@@ -18,7 +18,7 @@ class FileownerTest extends AbstractFileCommandTestCase
     public function test(): void
     {
         $file = $this->testDir->createFile(true);
-        $this->assertSame(fileowner($file->local), fileowner($file->flysystem));
+        $this->assertSame(self::TEST_UID, fileowner($file->flysystem));
     }
 
     public function testFailed(): void
