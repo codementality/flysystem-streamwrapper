@@ -10,8 +10,9 @@
 namespace M2MTech\FlysystemStreamWrapper\Tests\Helper;
 
 use M2MTech\FlysystemStreamWrapper\Flysystem\Helper\UserGuesser;
-use PHPUnit\Framework\TestCase;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
+use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 class UserGuesserTest extends TestCase
 {
@@ -20,5 +21,28 @@ class UserGuesserTest extends TestCase
     {
         $this->assertEquals(posix_getuid(), UserGuesser::getUID());
         $this->assertEquals(posix_getgid(), UserGuesser::getGID());
+    }
+
+    public function testFallsBackWhenOwnershipUnavailable(): void
+    {
+        $this->resetCachedGuess();
+
+        try {
+            $this->assertSame((int) getmyuid(), FallbackUserGuesser::getUID());
+            $this->assertSame((int) getmygid(), FallbackUserGuesser::getGID());
+        } finally {
+            $this->resetCachedGuess();
+        }
+    }
+
+    /**
+     * Clears the memoised guess so the detection (and fallback) logic runs
+     * again, independent of test execution order.
+     */
+    private function resetCachedGuess(): void
+    {
+        $reflection = new ReflectionClass(UserGuesser::class);
+        $reflection->getProperty('uid')->setValue(null, null);
+        $reflection->getProperty('gid')->setValue(null, null);
     }
 }

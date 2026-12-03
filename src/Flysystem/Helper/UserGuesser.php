@@ -12,54 +12,69 @@ namespace M2MTech\FlysystemStreamWrapper\Flysystem\Helper;
 class UserGuesser
 {
     /** @var ?int */
-    private static $uid = null;
+    protected static $uid = null;
 
     /** @var ?int */
-    private static $gid = null;
-
-    private static function useFallback(): void
-    {
-        self::$uid = (int) getmyuid();
-        self::$gid = (int) getmygid();
-    }
-
-    private static function guess(): void
-    {
-        if (null !== self::$uid) {
-            return;
-        }
-
-        $file = tempnam(sys_get_temp_dir(), 'UserGuesser');
-        if (!$file) {
-            self::useFallback();
-
-            return;
-        }
-
-        file_put_contents($file, 'guessing');
-
-        $stats = stat($file);
-        if (!$stats) {
-            self::useFallback();
-
-            return;
-        }
-
-        self::$uid = $stats['uid'];
-        self::$gid = $stats['gid'];
-
-        unlink($file);
-    }
+    protected static $gid = null;
 
     public static function getUID(): int
     {
-        self::guess();
+        static::guess();
 
-        return (int) self::$uid;
+        return (int) static::$uid;
     }
 
     public static function getGID(): int
     {
-        return (int) self::$gid;
+        static::guess();
+
+        return (int) static::$gid;
+    }
+
+    protected static function guess(): void
+    {
+        if (null !== static::$uid) {
+            return;
+        }
+
+        $ownership = static::readOwnership();
+
+        if (null === $ownership) {
+            static::useFallback();
+
+            return;
+        }
+
+        [static::$uid, static::$gid] = $ownership;
+    }
+
+    /**
+     * Determines the uid/gid the process actually creates files with, by
+     * inspecting a freshly created temporary file.
+     *
+     * @return null|array{0: int, 1: int} [uid, gid], or null when unavailable
+     */
+    protected static function readOwnership(): ?array
+    {
+        $file = tempnam(sys_get_temp_dir(), 'UserGuesser');
+        if (false === $file) {
+            return null;
+        }
+
+        file_put_contents($file, 'guessing');
+        $stats = stat($file);
+        unlink($file);
+
+        if (false === $stats) {
+            return null;
+        }
+
+        return [(int) $stats['uid'], (int) $stats['gid']];
+    }
+
+    protected static function useFallback(): void
+    {
+        static::$uid = (int) getmyuid();
+        static::$gid = (int) getmygid();
     }
 }

@@ -10,7 +10,6 @@
 namespace M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand;
 
 use League\Flysystem\FilesystemException;
-use League\Flysystem\StorageAttributes;
 use League\Flysystem\WhitespacePathNormalizer;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\CouldNotRemoveDirectoryException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotEmptyException;
@@ -48,11 +47,6 @@ final class RmdirCommand
         }
 
         foreach ($listing as $ignored) {
-            /** @phpstan-ignore instanceof.alwaysTrue */
-            if (!$ignored instanceof StorageAttributes) {
-                continue;
-            }
-
             return self::triggerError(
                 DirectoryNotEmptyException::atLocation(self::RMDIR_COMMAND, $current->path)
             );
