@@ -1,6 +1,6 @@
 # The MIT License (MIT)
 
-Copyright (c) 2026 Lisa Harrisn <lisa@codementality.net>
+Copyright (c) 2026 Lisa Harrison <lisa@codementality.net>
 Portions Copyright (c) 2021 m2m server software gmbh <tech@m2m.at>
 Portions Copyright (c) 2015 Chris Leppanen
 

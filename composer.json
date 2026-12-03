@@ -25,7 +25,8 @@
     "require": {
         "php": ">=8.4",
         "league/flysystem": "^2.3|^3.0",
-        "symfony/lock": "^5.3|^6.0|^7.0|^8.0"
+        "symfony/lock": "^5.3|^6.0|^7.0|^8.0",
+        "codementality/flysystem-user-guesser":  "^3.0.0"
     },
     "replace": {
         "m2mtech/flysystem-stream-wrapper": "1.4.1"
@@ -58,11 +59,25 @@
     },
     "scripts": {
         "test": "vendor/bin/phpunit -c phpunit.xml",
+        "test-all": "vendor/bin/phpunit -c phpunit.full.xml",
         "phpstan": "vendor/bin/phpstan analyse --memory-limit 1G"
     },
     "config": {
         "sort-packages": true
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "repositories": [
+        {
+            "type": "package",
+            "package": {
+                "name": "codementality/flysystem-user-guesser",
+                "version": "3.5.0",
+                "dist": {
+                    "type":"path",
+                    "url": "src/UserGuesser"
+                }
+            }
+        }
+    ]
 }
