@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-namespace M2MTech\FlysystemStreamWrapper\Flysystem\Helper;
+namespace M2MTech\FlysystemStreamWrapper\OwnershipProvider;
 
 interface OwnershipProviderInterface
 {

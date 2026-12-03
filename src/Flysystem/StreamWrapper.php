@@ -217,8 +217,8 @@ final class StreamWrapper
             }
         }
 
-        $stats['uid'] = $stats[4] = (int) $this->current->config[FlysystemStreamWrapper::UID];
-        $stats['gid'] = $stats[5] = (int) $this->current->config[FlysystemStreamWrapper::GID];
+        $stats['uid'] = $stats[4] = (int) ($this->current->config[FlysystemStreamWrapper::UID] ?? -1);
+        $stats['gid'] = $stats[5] = (int) ($this->current->config[FlysystemStreamWrapper::GID] ?? -1);
 
         return $stats;
     }

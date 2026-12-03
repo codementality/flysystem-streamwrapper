@@ -9,7 +9,7 @@
 
 namespace M2MTech\FlysystemStreamWrapper\Tests\Fixtures;
 
-use M2MTech\FlysystemStreamWrapper\OwnershipProviderInterface;
+use M2MTech\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
 
 final class FixedOwnershipProvider implements OwnershipProviderInterface
 {

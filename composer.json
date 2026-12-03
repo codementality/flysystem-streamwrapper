@@ -51,7 +51,9 @@
     },
     "autoload-dev": {
         "psr-4": {
-            "M2MTech\\FlysystemStreamWrapper\\Tests\\": "tests"
+            "M2MTech\\FlysystemStreamWrapper\\Tests\\": "tests",
+            "M2MTech\\FlysystemStreamWrapper\\OwnershipProvider\\Tests\\": "src/OwnershipProvider/tests",
+            "M2MTech\\FlysystemStreamWrapper\\UserGuesser\\Tests\\": "src/UserGuesser/tests"
         }
     },
     "scripts": {

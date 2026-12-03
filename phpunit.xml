@@ -22,6 +22,7 @@
   <testsuites>
     <testsuite name="unit">
       <directory>tests</directory>
+      <directory>src/OwnershipProvider/tests</directory>
     </testsuite>
   </testsuites>
   <source>

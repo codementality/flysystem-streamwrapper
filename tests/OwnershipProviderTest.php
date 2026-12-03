@@ -11,7 +11,7 @@ namespace M2MTech\FlysystemStreamWrapper\Tests;
 
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
-use M2MTech\FlysystemStreamWrapper\OwnershipProviderInterface;
+use M2MTech\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
 use M2MTech\FlysystemStreamWrapper\Tests\Fixtures\TestUserGuesser;
 use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Fixtures\FixedOwnershipProvider;

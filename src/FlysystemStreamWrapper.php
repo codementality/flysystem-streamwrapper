@@ -12,9 +12,8 @@ namespace M2MTech\FlysystemStreamWrapper;
 use InvalidArgumentException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\Visibility;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Helper\OwnershipProviderInterface;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Helper\UserGuesser;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
+use M2MTech\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
 
 final class FlysystemStreamWrapper
 {
@@ -92,14 +91,6 @@ final class FlysystemStreamWrapper
             if (null === $config[self::GID]) {
                 $config[self::GID] = $gid;
             }
-        }
-
-        if (null === $config[self::UID]) {
-            $config[self::UID] = UserGuesser::getUID();
-        }
-
-        if (null === $config[self::GID]) {
-            $config[self::GID] = UserGuesser::getGID();
         }
 
         self::$filesystems[$protocol] = $filesystem;
