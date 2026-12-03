@@ -12,7 +12,7 @@ namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 use League\Flysystem\Config;
 use League\Flysystem\UnableToCreateDirectory;
 use League\Flysystem\Visibility;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\MkdirCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use PHPUnit\Framework\MockObject\MockObject;
 
@@ -29,7 +29,7 @@ class MkdirTest extends AbstractStreamCommandTestCase
             ->method('createDirectory')
             ->with('test', [Config::OPTION_VISIBILITY => Visibility::PUBLIC]);
 
-        $this->assertTrue(MkdirCommand::run($current, self::TEST_PATH, 0777, 42));
+        $this->assertTrue((new StreamWrapper($current))->mkdir(self::TEST_PATH, 0777, 42));
     }
 
     public function testDirectoryExists(): void
@@ -40,10 +40,10 @@ class MkdirTest extends AbstractStreamCommandTestCase
             'directoryExists' => true, // V3
         ]);
 
-        $this->assertFalse(@MkdirCommand::run($current, self::TEST_PATH, 0777, 42));
+        $this->assertFalse(@(new StreamWrapper($current))->mkdir(self::TEST_PATH, 0777, 42));
 
         $this->expectErrorWithMessage('Directory exists');
-        MkdirCommand::run($current, self::TEST_PATH, 0777, 42);
+        (new StreamWrapper($current))->mkdir(self::TEST_PATH, 0777, 42);
     }
 
     /** @return array<array<int|string>> */
@@ -65,7 +65,7 @@ class MkdirTest extends AbstractStreamCommandTestCase
             ->method('createDirectory')
             ->with('test', [Config::OPTION_VISIBILITY => $visibility]);
 
-        $this->assertTrue(MkdirCommand::run($current, self::TEST_PATH, $permission, 42));
+        $this->assertTrue((new StreamWrapper($current))->mkdir(self::TEST_PATH, $permission, 42));
     }
 
     public function testFailed(): void
@@ -76,9 +76,9 @@ class MkdirTest extends AbstractStreamCommandTestCase
         $filesystem->method('createDirectory')
             ->willThrowException(UnableToCreateDirectory::atLocation(self::TEST_PATH));
 
-        $this->assertFalse(@MkdirCommand::run($current, self::TEST_PATH, 0777, 42));
+        $this->assertFalse(@(new StreamWrapper($current))->mkdir(self::TEST_PATH, 0777, 42));
 
         $this->expectErrorWithMessage('Cannot create directory');
-        MkdirCommand::run($current, self::TEST_PATH, 0777, 42);
+        (new StreamWrapper($current))->mkdir(self::TEST_PATH, 0777, 42);
     }
 }

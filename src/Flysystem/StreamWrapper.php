@@ -11,11 +11,13 @@ namespace M2MTech\FlysystemStreamWrapper\Flysystem;
 
 use Iterator;
 use IteratorIterator;
+use League\Flysystem\Config;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 use League\Flysystem\Visibility;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryExistsException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotFoundException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\FileNotFoundException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\InvalidStreamModeException;
@@ -25,6 +27,7 @@ use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\IsDirectoryException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\IsNotDirectoryException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\StatFailedException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToChangePermissionsException;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToCreateDirectoryException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToReadException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToWriteException;
 use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
@@ -730,6 +733,32 @@ final class StreamWrapper
         } catch (FilesystemException $e) {
             return $this->triggerError(
                 DirectoryNotEmptyException::atLocation(self::RENAME_COMMAND, $errorLocation, $e)
+            );
+        }
+    }
+
+    public const MKDIR_COMMAND = 'mkdir';
+
+    /** @noinspection PhpUnusedParameterInspection */
+    public function mkdir(string $path, int $mode, int $options): bool
+    {
+        if (file_exists($path)) {
+            return $this->triggerError(DirectoryExistsException::atLocation(self::MKDIR_COMMAND, $path));
+        }
+
+        $this->current->setPath($path);
+
+        try {
+            $visibility = new PortableVisibilityConverter();
+            $config = [
+                Config::OPTION_VISIBILITY => $visibility->inverseForDirectory($mode),
+            ];
+            $this->current->filesystem->createDirectory($this->current->file, $config);
+
+            return true;
+        } catch (FilesystemException $e) {
+            return $this->triggerError(
+                UnableToCreateDirectoryException::atLocation(self::MKDIR_COMMAND, $path, $e)
             );
         }
     }
