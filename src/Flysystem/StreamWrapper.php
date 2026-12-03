@@ -648,4 +648,18 @@ final class StreamWrapper
         $listing = $this->current->filesystem->listContents($this->current->file)->getIterator();
         $this->current->dirListing = $listing instanceof Iterator ? $listing : new IteratorIterator($listing);
     }
+
+    /** @return string|false */
+    public function dir_readdir()
+    {
+        if (!$this->current->dirListing->valid()) {
+            return false;
+        }
+
+        $item = $this->current->dirListing->current();
+
+        $this->current->dirListing->next();
+
+        return basename($item->path());
+    }
 }

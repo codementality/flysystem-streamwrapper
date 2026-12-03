@@ -13,7 +13,7 @@ use ArrayIterator;
 use League\Flysystem\DirectoryAttributes;
 use League\Flysystem\FileAttributes;
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\DirReaddirCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use PHPUnit\Framework\TestCase;
 
 class DirReaddirTest extends TestCase
@@ -21,6 +21,7 @@ class DirReaddirTest extends TestCase
     public function test(): void
     {
         $current = new FileData();
+        $wrapper = new StreamWrapper($current);
         $current->dirListing = new ArrayIterator([
             new FileAttributes('one'),
             new FileAttributes('two'),
@@ -28,10 +29,10 @@ class DirReaddirTest extends TestCase
             new FileAttributes('three'),
         ]);
 
-        $this->assertSame('one', DirReaddirCommand::run($current));
-        $this->assertSame('two', DirReaddirCommand::run($current));
-        $this->assertSame('dir', DirReaddirCommand::run($current));
-        $this->assertSame('three', DirReaddirCommand::run($current));
-        $this->assertFalse(DirReaddirCommand::run($current));
+        $this->assertSame('one', $wrapper->dir_readdir());
+        $this->assertSame('two', $wrapper->dir_readdir());
+        $this->assertSame('dir', $wrapper->dir_readdir());
+        $this->assertSame('three', $wrapper->dir_readdir());
+        $this->assertFalse($wrapper->dir_readdir());
     }
 }
