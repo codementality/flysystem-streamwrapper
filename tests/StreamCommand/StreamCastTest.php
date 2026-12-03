@@ -10,7 +10,7 @@
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamCastCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use PHPUnit\Framework\TestCase;
 
 class StreamCastTest extends TestCase
@@ -18,11 +18,12 @@ class StreamCastTest extends TestCase
     public function test(): void
     {
         $current = new FileData();
+        $wrapper = new StreamWrapper($current);
 
-        $this->assertFalse(StreamCastCommand::run($current, STREAM_CAST_FOR_SELECT));
+        $this->assertFalse($wrapper->stream_cast(STREAM_CAST_FOR_SELECT));
 
         $current->handle = fopen('php://temp', 'wb');
 
-        $this->assertIsResource(StreamCastCommand::run($current, STREAM_CAST_FOR_SELECT));
+        $this->assertIsResource($wrapper->stream_cast(STREAM_CAST_FOR_SELECT));
     }
 }

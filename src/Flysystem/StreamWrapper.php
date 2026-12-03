@@ -183,4 +183,15 @@ final class StreamWrapper
 
         return feof($this->current->handle);
     }
+
+    /**
+     * @noinspection PhpMissingReturnTypeInspection
+     * @noinspection PhpUnusedParameterInspection
+     *
+     * @return resource|false
+     */
+    public function stream_cast(int $cast_as)
+    {
+        return $this->current->handle;
+    }
 }
