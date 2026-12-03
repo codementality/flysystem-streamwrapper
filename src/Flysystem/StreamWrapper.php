@@ -19,6 +19,7 @@ use League\Flysystem\Visibility;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotFoundException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\FileNotFoundException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\InvalidStreamModeException;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\CouldNotDeleteFileException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\StatFailedException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToChangePermissionsException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToReadException;
@@ -672,5 +673,26 @@ final class StreamWrapper
         }
 
         return true;
+    }
+
+    public const UNLINK_COMMAND = 'unlink';
+
+    public function unlink(string $path): bool
+    {
+        $this->current->setPath($path);
+
+        if (!file_exists($this->current->path)) {
+            return $this->triggerError(FileNotFoundException::atLocation(self::UNLINK_COMMAND, $this->current->path));
+        }
+
+        try {
+            $this->current->filesystem->delete($this->current->file);
+
+            return true;
+        } catch (FilesystemException $e) {
+            return $this->triggerError(
+                CouldNotDeleteFileException::atLocation(self::UNLINK_COMMAND, $this->current->path, $e)
+            );
+        }
     }
 }
