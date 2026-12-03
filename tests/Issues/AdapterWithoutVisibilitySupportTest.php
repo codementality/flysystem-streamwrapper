@@ -14,7 +14,6 @@ use League\Flysystem\UnableToSetVisibility;
 use League\Flysystem\Visibility;
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamStatCommand;
 use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use M2MTech\FlysystemStreamWrapper\Tests\StreamCommand\AbstractStreamCommandTestCase;
@@ -69,7 +68,7 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
             ->with('test')
             ->willThrowException(UnableToRetrieveMetadata::visibility($current->file));
 
-        $stats = StreamStatCommand::getRemoteStats($current);
+        $stats = (new StreamWrapper($current))->getRemoteStats();
         $this->assertSame(040755, $stats[0]);
     }
 
@@ -85,7 +84,7 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
             ->with('test')
             ->willThrowException(UnableToRetrieveMetadata::visibility($current->file));
 
-        $stats = StreamStatCommand::getRemoteStats($current);
+        $stats = (new StreamWrapper($current))->getRemoteStats();
         $this->assertSame(0100644, $stats[0]);
     }
 
@@ -105,7 +104,7 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
             ->with('test')
             ->willThrowException(new TypeError('Return value must be of type string, null returned'));
 
-        $stats = StreamStatCommand::getRemoteStats($current);
+        $stats = (new StreamWrapper($current))->getRemoteStats();
         $this->assertSame(040755, $stats[0]);
     }
 
@@ -121,7 +120,7 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
             ->with('test')
             ->willThrowException(new TypeError('Return value must be of type string, null returned'));
 
-        $stats = StreamStatCommand::getRemoteStats($current);
+        $stats = (new StreamWrapper($current))->getRemoteStats();
         $this->assertSame(0100644, $stats[0]);
     }
 

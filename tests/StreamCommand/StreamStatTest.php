@@ -12,7 +12,7 @@ namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\Visibility;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamStatCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use PHPUnit\Framework\MockObject\MockObject;
 
@@ -30,7 +30,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
             ->with('test')
             ->willReturn(Visibility::PUBLIC);
 
-        $stats = StreamStatCommand::run($current);
+        $stats = (new StreamWrapper($current))->stream_stat();
         $this->assertIsArray($stats);
     }
 
@@ -48,10 +48,10 @@ class StreamStatTest extends AbstractStreamCommandTestCase
             );
 
         try {
-            $stats = StreamStatCommand::getRemoteStats($current);
+            $stats = (new StreamWrapper($current))->getRemoteStats();
             $this->assertSame(0100644, $stats[0]);
 
-            $stats = StreamStatCommand::getRemoteStats($current);
+            $stats = (new StreamWrapper($current))->getRemoteStats();
             $this->assertSame(0100600, $stats[0]);
         } catch (FilesystemException $e) {
             $this->fail();
@@ -76,10 +76,10 @@ class StreamStatTest extends AbstractStreamCommandTestCase
             );
 
         try {
-            $stats = StreamStatCommand::getRemoteStats($current);
+            $stats = (new StreamWrapper($current))->getRemoteStats();
             $this->assertSame(040755, $stats[0]);
 
-            $stats = StreamStatCommand::getRemoteStats($current);
+            $stats = (new StreamWrapper($current))->getRemoteStats();
             $this->assertSame(040700, $stats[0]);
         } catch (FilesystemException $e) {
             $this->fail();
@@ -101,7 +101,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
             ->willReturn(42);
 
         try {
-            $stats = StreamStatCommand::getRemoteStats($current);
+            $stats = (new StreamWrapper($current))->getRemoteStats();
             $this->assertSame(42, $stats[1]);
         } catch (FilesystemException $e) {
             $this->fail();
@@ -125,7 +125,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
             ->method('fileSize');
 
         try {
-            $stats = StreamStatCommand::getRemoteStats($current);
+            $stats = (new StreamWrapper($current))->getRemoteStats();
             $this->assertSame(0, $stats[1]);
         } catch (FilesystemException $e) {
             $this->fail();
@@ -148,7 +148,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
             ->willReturn($now);
 
         try {
-            $stats = StreamStatCommand::getRemoteStats($current);
+            $stats = (new StreamWrapper($current))->getRemoteStats();
             $this->assertSame($now, $stats[2]);
         } catch (FilesystemException $e) {
             $this->fail();
@@ -168,10 +168,10 @@ class StreamStatTest extends AbstractStreamCommandTestCase
             ->with('test')
             ->willThrowException(UnableToRetrieveMetadata::lastModified(self::TEST_PATH));
 
-        $this->assertFalse(@StreamStatCommand::run($current));
+        $this->assertFalse(@(new StreamWrapper($current))->stream_stat());
 
         $this->expectErrorWithMessage('Stat failed');
-        StreamStatCommand::run($current);
+        (new StreamWrapper($current))->stream_stat();
     }
 
     public function testRemoteException(): void
@@ -182,10 +182,10 @@ class StreamStatTest extends AbstractStreamCommandTestCase
         $filesystem->method('visibility')
             ->willThrowException(UnableToRetrieveMetadata::visibility(self::TEST_PATH));
 
-        $this->assertFalse(@StreamStatCommand::run($current));
+        $this->assertFalse(@(new StreamWrapper($current))->stream_stat());
 
         $this->expectErrorWithMessage('Stat failed');
-        StreamStatCommand::run($current);
+        (new StreamWrapper($current))->stream_stat();
     }
 
     public function testLocalStats(): void
@@ -198,7 +198,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
         }
         fwrite($current->handle, 'test');
 
-        $stats = StreamStatCommand::run($current);
+        $stats = (new StreamWrapper($current))->stream_stat();
         if (!is_array($stats)) {
             $this->fail();
         }
@@ -232,7 +232,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
             ->with('test')
             ->willReturn(Visibility::PUBLIC);
 
-        $stats = StreamStatCommand::run($current);
+        $stats = (new StreamWrapper($current))->stream_stat();
         if (!is_array($stats)) {
             $this->fail();
         }

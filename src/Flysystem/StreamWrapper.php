@@ -136,10 +136,18 @@ final class StreamWrapper
         return $success;
     }
 
+    public const STAT_COMMAND = 'stream_stat';
+
     /** @return array<int|string,int|string>|false */
     public function stream_stat()
     {
-        return $this->url_stat($this->current->path, 0);
+        try {
+            return $this->getStat();
+        } catch (FilesystemException $e) {
+            $this->triggerError(StatFailedException::atLocation(self::STAT_COMMAND, $this->current->path, $e));
+
+            return false;
+        }
     }
 
     /** @return array<int|string,int|string>|false */
@@ -221,7 +229,7 @@ final class StreamWrapper
      *
      * @return array<int,int>
      */
-    protected function getRemoteStats(): array
+    public function getRemoteStats(): array
     {
         $converter = new PortableVisibilityConverter(
             (int) $this->current->config[FlysystemStreamWrapper::VISIBILITY_FILE_PUBLIC],
