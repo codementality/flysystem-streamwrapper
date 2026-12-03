@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-namespace M2MTech\FlysystemStreamWrapper\Flysystem;
+namespace Codementality\FlysystemStreamWrapper\Flysystem;
 
 use Iterator;
 use IteratorIterator;
@@ -18,22 +18,22 @@ use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 use League\Flysystem\Visibility;
 use League\Flysystem\WhitespacePathNormalizer;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\CouldNotRemoveDirectoryException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryExistsException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotFoundException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\FileNotFoundException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\InvalidStreamModeException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\CouldNotDeleteFileException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotEmptyException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\IsDirectoryException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\IsNotDirectoryException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\RootDirectoryException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\StatFailedException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToChangePermissionsException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToCreateDirectoryException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToReadException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToWriteException;
-use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\CouldNotRemoveDirectoryException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\DirectoryExistsException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotFoundException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\FileNotFoundException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\InvalidStreamModeException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\CouldNotDeleteFileException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotEmptyException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\IsDirectoryException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\IsNotDirectoryException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\RootDirectoryException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\StatFailedException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\UnableToChangePermissionsException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\UnableToCreateDirectoryException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\UnableToReadException;
+use Codementality\FlysystemStreamWrapper\Flysystem\Exception\UnableToWriteException;
+use Codementality\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use Symfony\Component\Lock\Key;
 use Symfony\Component\Lock\Lock;
 use Symfony\Component\Lock\Store\StoreFactory;

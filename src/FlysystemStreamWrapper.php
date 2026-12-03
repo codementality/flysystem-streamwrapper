@@ -7,13 +7,13 @@
  * file that was distributed with this source code.
  */
 
-namespace M2MTech\FlysystemStreamWrapper;
+namespace Codementality\FlysystemStreamWrapper;
 
 use InvalidArgumentException;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\Visibility;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
-use M2MTech\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
+use Codementality\FlysystemStreamWrapper\Flysystem\StreamWrapper;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
 
 final class FlysystemStreamWrapper
 {

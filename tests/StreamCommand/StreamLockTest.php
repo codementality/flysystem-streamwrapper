@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
+namespace Codementality\FlysystemStreamWrapper\Tests\StreamCommand;
 
 use Amp\Serialization\SerializationException;
 use Amp\Sync\ParcelException;
@@ -15,8 +15,8 @@ use Amp\Sync\PosixSemaphore;
 use Amp\Sync\SemaphoreMutex;
 use Amp\Sync\SharedMemoryParcel;
 use Amp\Sync\SyncException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
-use M2MTech\FlysystemStreamWrapper\Tests\Assert;
+use Codementality\FlysystemStreamWrapper\Flysystem\StreamWrapper;
+use Codementality\FlysystemStreamWrapper\Tests\Assert;
 use Throwable;
 use function Amp\async;
 use function Amp\Future\awaitAll;

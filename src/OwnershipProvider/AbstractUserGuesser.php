@@ -7,7 +7,7 @@
  * file that was distributed with this source code.
  */
 
-namespace M2MTech\FlysystemStreamWrapper\OwnershipProvider;
+namespace Codementality\FlysystemStreamWrapper\OwnershipProvider;
 
 abstract class AbstractUserGuesser implements OwnershipProviderInterface
 {

@@ -47,14 +47,14 @@
     },
     "autoload": {
         "psr-4": {
-            "M2MTech\\FlysystemStreamWrapper\\": "src"
+            "Codementality\\FlysystemStreamWrapper\\": "src"
         }
     },
     "autoload-dev": {
         "psr-4": {
-            "M2MTech\\FlysystemStreamWrapper\\Tests\\": "tests",
-            "M2MTech\\FlysystemStreamWrapper\\OwnershipProvider\\Tests\\": "src/OwnershipProvider/tests",
-            "M2MTech\\FlysystemStreamWrapper\\UserGuesser\\Tests\\": "src/UserGuesser/tests"
+            "Codementality\\FlysystemStreamWrapper\\Tests\\": "tests",
+            "Codementality\\FlysystemStreamWrapper\\OwnershipProvider\\Tests\\": "src/OwnershipProvider/tests",
+            "Codementality\\FlysystemStreamWrapper\\UserGuesser\\Tests\\": "src/UserGuesser/tests"
         }
     },
     "scripts": {

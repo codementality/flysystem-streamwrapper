@@ -7,10 +7,10 @@
  * file that was distributed with this source code.
  */
 
-namespace M2MTech\FlysystemStreamWrapper\OwnershipProvider\Tests;
+namespace Codementality\FlysystemStreamWrapper\OwnershipProvider\Tests;
 
-use M2MTech\FlysystemStreamWrapper\OwnershipProvider\AbstractUserGuesser;
-use M2MTech\FlysystemStreamWrapper\OwnershipProvider\FallbackUserGuesser;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\AbstractUserGuesser;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\FallbackUserGuesser;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 

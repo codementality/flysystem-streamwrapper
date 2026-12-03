@@ -7,14 +7,14 @@
  * file that was distributed with this source code.
  */
 
-namespace M2MTech\FlysystemStreamWrapper\Tests;
+namespace Codementality\FlysystemStreamWrapper\Tests;
 
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
-use M2MTech\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
-use M2MTech\FlysystemStreamWrapper\Tests\Fixtures\TestUserGuesser;
-use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
-use M2MTech\FlysystemStreamWrapper\Tests\Fixtures\FixedOwnershipProvider;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
+use Codementality\FlysystemStreamWrapper\Tests\Fixtures\TestUserGuesser;
+use Codementality\FlysystemStreamWrapper\FlysystemStreamWrapper;
+use Codementality\FlysystemStreamWrapper\Tests\Fixtures\FixedOwnershipProvider;
 use PHPUnit\Framework\TestCase;
 use RecursiveDirectoryIterator;
 use RecursiveIteratorIterator;

@@ -7,10 +7,10 @@
  * file that was distributed with this source code.
  */
 
-namespace M2MTech\FlysystemStreamWrapper\UserGuesser\Tests;
+namespace Codementality\FlysystemStreamWrapper\UserGuesser\Tests;
 
-use M2MTech\FlysystemStreamWrapper\OwnershipProvider\AbstractUserGuesser;
-use M2MTech\FlysystemStreamWrapper\UserGuesser\UserGuesser;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\AbstractUserGuesser;
+use Codementality\FlysystemStreamWrapper\UserGuesser\UserGuesser;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;

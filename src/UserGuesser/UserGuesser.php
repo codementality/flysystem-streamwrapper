@@ -7,9 +7,9 @@
  * file that was distributed with this source code.
  */
 
-namespace M2MTech\FlysystemStreamWrapper\UserGuesser;
+namespace Codementality\FlysystemStreamWrapper\UserGuesser;
 
-use M2MTech\FlysystemStreamWrapper\OwnershipProvider\AbstractUserGuesser;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\AbstractUserGuesser;
 
 class UserGuesser extends AbstractUserGuesser
 {

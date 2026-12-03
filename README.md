@@ -31,7 +31,7 @@ composer require m2mtech/flysystem-stream-wrapper
 ```php
 use League\Flysystem\Filesystem;
 use League\Flysystem\Local\LocalFilesystemAdapter;
-use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
+use Codementality\FlysystemStreamWrapper\FlysystemStreamWrapper;
 
 $filesystem = new Filesystem(new LocalFilesystemAdapter('/some/path'));
 FlysystemStreamWrapper::register('fly', $filesystem);

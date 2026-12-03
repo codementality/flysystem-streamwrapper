@@ -7,9 +7,9 @@
  * file that was distributed with this source code.
  */
 
-namespace M2MTech\FlysystemStreamWrapper\Tests\Fixtures;
+namespace Codementality\FlysystemStreamWrapper\Tests\Fixtures;
 
-use M2MTech\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
 
 final class FixedOwnershipProvider implements OwnershipProviderInterface
 {
