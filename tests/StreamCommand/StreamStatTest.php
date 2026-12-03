@@ -22,7 +22,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
 
     public function test(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->once())
@@ -36,7 +36,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
 
     public function testVisibilityForFile(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->exactly(2))
@@ -60,7 +60,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
 
     public function testVisibilityForDirectory(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->exactly(2))
@@ -88,7 +88,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
 
     public function testSizeForFile(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->once())
@@ -110,7 +110,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
 
     public function testSizeForDirectory(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->once())
@@ -134,7 +134,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
 
     public function testLastModified(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->once())
@@ -157,7 +157,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
 
     public function testLastModifiedException(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
 
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
@@ -209,7 +209,7 @@ class StreamStatTest extends AbstractStreamCommandTestCase
 
     public function testLocalStatsOverwrittenByRemote(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         $current->workOnLocalCopy = true;
         $current->handle = fopen('php://temp', 'wb');
         if (!is_resource($current->handle)) {

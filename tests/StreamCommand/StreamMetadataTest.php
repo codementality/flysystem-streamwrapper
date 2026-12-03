@@ -43,7 +43,7 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('metaAccessProvider')]
     public function testMetaAccess(bool $isDir, string $visibility, int $permissions): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->once())
@@ -77,7 +77,7 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
 
     public function testMetaTouch(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->once())

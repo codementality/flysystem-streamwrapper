@@ -26,7 +26,7 @@ class DirOpendir2Test extends AbstractStreamCommandTestCase
 
     public function testBrokenGetDir(): void
     {
-        $filesystem = $this->createMock(FilesystemOperator::class);
+        $filesystem = $this->createStub(FilesystemOperator::class);
             $filesystem
                 ->method('listContents')
                 ->willThrowException(SymbolicLinkEncountered::atLocation(self::TEST_PATH));;

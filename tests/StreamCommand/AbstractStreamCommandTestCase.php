@@ -12,6 +12,8 @@ namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 use League\Flysystem\FilesystemOperator;
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
 use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
 
 abstract class AbstractStreamCommandTestCase extends TestCase
@@ -19,32 +21,54 @@ abstract class AbstractStreamCommandTestCase extends TestCase
     public const TEST_PROTOCOL = 'test';
     public const TEST_PATH = 'test://test';
 
-    /** @param array<string, string|bool> $methods */
+    /**
+     * Creates a test stub (no interaction verification) for the filesystem.
+     *
+     * @param array<string, string|bool> $methods
+     */
     public function getFilesystem(array $methods = []): FilesystemOperator
     {
-        $filesystem = $this->createMock(FilesystemOperator::class);
-        foreach ($methods as $method => $return) {
-            if ('directoryExists' === $method) {
-                continue;
-            }
-
-            $filesystem->method($method)->willReturn($return);
-        }
+        $filesystem = $this->createStub(FilesystemOperator::class);
+        $this->configureMethods($filesystem, $methods);
 
         FlysystemStreamWrapper::register(self::TEST_PROTOCOL, $filesystem);
 
         return $filesystem;
     }
 
-    /** @param array<string, string|bool> $methods */
+    /**
+     * Creates a test mock for the filesystem, for tests that verify interactions.
+     *
+     * @param array<string, string|bool> $methods
+     */
+    public function getFilesystemMock(array $methods = []): MockObject&FilesystemOperator
+    {
+        $filesystem = $this->createMock(FilesystemOperator::class);
+        $this->configureMethods($filesystem, $methods);
+
+        FlysystemStreamWrapper::register(self::TEST_PROTOCOL, $filesystem);
+
+        return $filesystem;
+    }
+
+    /**
+     * @param array<string, string|bool> $methods
+     */
     public function getCurrent(array $methods = []): FileData
     {
         $this->getFilesystem($methods);
 
-        $current = new FileData();
-        $current->setPath(self::TEST_PATH);
-        
-        return $current;
+        return $this->newCurrent();
+    }
+
+    /**
+     * @param array<string, string|bool> $methods
+     */
+    public function getCurrentMock(array $methods = []): FileData
+    {
+        $this->getFilesystemMock($methods);
+
+        return $this->newCurrent();
     }
 
     public function tearDown(): void
@@ -52,5 +76,28 @@ abstract class AbstractStreamCommandTestCase extends TestCase
         FlysystemStreamWrapper::unregisterAll();
 
         parent::tearDown();
+    }
+
+    /**
+     * @param Stub&FilesystemOperator    $filesystem
+     * @param array<string, string|bool> $methods
+     */
+    private function configureMethods(FilesystemOperator $filesystem, array $methods): void
+    {
+        foreach ($methods as $method => $return) {
+            if ('directoryExists' === $method) {
+                continue;
+            }
+
+            $filesystem->method($method)->willReturn($return);
+        }
+    }
+
+    private function newCurrent(): FileData
+    {
+        $current = new FileData();
+        $current->setPath(self::TEST_PATH);
+
+        return $current;
     }
 }

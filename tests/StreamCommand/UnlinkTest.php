@@ -40,7 +40,7 @@ class UnlinkTest extends AbstractStreamCommandTestCase
 
     public function testFailed(): void
     {
-        $current = $this->getCurrent([
+        $current = $this->getCurrentMock([
             'visibility' => 'public',
             'mimeType' => 'dontCare',
         ]);

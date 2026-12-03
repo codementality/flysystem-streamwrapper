@@ -55,7 +55,7 @@ class DirOpendirTest extends AbstractStreamCommandTestCase
 
     public function testGetDir(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->once())
@@ -64,10 +64,7 @@ class DirOpendirTest extends AbstractStreamCommandTestCase
 
         // Create empty Directory listing.
         $current->dirListing = new ArrayIterator([]);
-        // Convert to an array before testing.
-        $list = iterator_to_array($current->dirListing);
-        $this->assertContainsOnly('iterable', $list);
-        
+
         try {
             DirOpendirCommand::getDir($current);
         } catch (FilesystemException $e) {

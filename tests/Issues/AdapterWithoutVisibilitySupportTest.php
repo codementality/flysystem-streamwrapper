@@ -37,7 +37,7 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('metaAccessProvider')]
     public function testMetaAccess(string $visibility, int $permission): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         $this->ignoreVisibilityErrors($current);
 
         /** @var MockObject $filesystem */
@@ -55,7 +55,7 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
 
     public function testVisibilityForDirectory(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         $this->ignoreVisibilityErrors($current);
 
         /** @var MockObject $filesystem */
@@ -75,7 +75,7 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
 
     public function testVisibilityForFile(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         $this->ignoreVisibilityErrors($current);
 
         /** @var MockObject $filesystem */
@@ -91,7 +91,7 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
 
     public function testVisibilityForDirectoryOnTypeError(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         $this->ignoreVisibilityErrors($current);
 
         /** @var MockObject $filesystem */
@@ -111,7 +111,7 @@ class AdapterWithoutVisibilitySupportTest extends AbstractStreamCommandTestCase
 
     public function testVisibilityForFileOnTypeError(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         $this->ignoreVisibilityErrors($current);
 
         /** @var MockObject $filesystem */

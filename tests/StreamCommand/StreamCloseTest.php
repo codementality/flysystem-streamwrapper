@@ -31,7 +31,7 @@ class StreamCloseTest extends AbstractStreamCommandTestCase
 
     public function testWriteLocalCopy(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         $current->handle = fopen('php://temp', 'wb');
         $current->workOnLocalCopy = true;
         $wrapper = new StreamWrapper($current);

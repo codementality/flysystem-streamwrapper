@@ -20,7 +20,7 @@ class RenameTest extends AbstractStreamCommandTestCase
 
     public function test(): void
     {
-        $current = $this->getCurrent([
+        $current = $this->getCurrentMock([
             'visibility' => 'public',
             'mimeType' => 'file',
         ]);

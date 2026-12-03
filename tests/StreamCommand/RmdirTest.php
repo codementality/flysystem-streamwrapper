@@ -22,7 +22,7 @@ class RmdirTest extends AbstractStreamCommandTestCase
 
     public function test(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->once())

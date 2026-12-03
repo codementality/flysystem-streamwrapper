@@ -22,7 +22,7 @@ class MkdirTest extends AbstractStreamCommandTestCase
 
     public function test(): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->once())
@@ -58,7 +58,7 @@ class MkdirTest extends AbstractStreamCommandTestCase
     #[\PHPUnit\Framework\Attributes\DataProvider('permissionProvider')]
     public function testPermission(string $visibility, int $permission): void
     {
-        $current = $this->getCurrent();
+        $current = $this->getCurrentMock();
         /** @var MockObject $filesystem */
         $filesystem = $current->filesystem;
         $filesystem->expects($this->once())
