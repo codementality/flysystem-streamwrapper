@@ -10,7 +10,7 @@
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamEofCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use PHPUnit\Framework\TestCase;
 
 class StreamEofTest extends TestCase
@@ -18,16 +18,17 @@ class StreamEofTest extends TestCase
     public function test(): void
     {
         $current = new FileData();
-        $this->assertFalse(StreamEofCommand::run($current));
+        $wrapper = new StreamWrapper($current);
+        $this->assertFalse($wrapper->stream_eof());
 
         $current->handle = fopen('php://temp', 'w+b');
         if (!is_resource($current->handle)) {
             $this->fail();
         }
 
-        $this->assertFalse(StreamEofCommand::run($current));
+        $this->assertFalse($wrapper->stream_eof());
 
         fread($current->handle, 1);
-        $this->assertTrue(StreamEofCommand::run($current));
+        $this->assertTrue($wrapper->stream_eof());
     }
 }

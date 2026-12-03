@@ -174,4 +174,13 @@ final class StreamWrapper
 
         return (int) ftell($this->current->handle);
     }
+
+    public function stream_eof(): bool
+    {
+        if (!is_resource($this->current->handle)) {
+            return false;
+        }
+
+        return feof($this->current->handle);
+    }
 }
