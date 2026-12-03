@@ -45,11 +45,5 @@ class FcloseTest extends AbstractFileCommandTestCase
 
         fclose($handle);
         $this->assertIsClosedResource($handle);
-
-        if (version_compare(PHP_VERSION, '8.0.0') >= 0) {
-            return;
-        }
-
-        $this->assertFalse(@fclose($handle));
     }
 }

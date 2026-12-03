@@ -28,10 +28,6 @@ class ReadTest extends AbstractFileCommandTestCase
         $this->assertSame(0, @fwrite($handle, 'more content'));
         $this->assertFalse(ftruncate($handle, 0));
 
-        if (version_compare(PHP_VERSION, '7.4.0') < 0) {
-            return;
-        }
-
         $this->expectErrorWithMessage('Bad file descriptor', E_NOTICE);
         fwrite($handle, 'more content');
     }

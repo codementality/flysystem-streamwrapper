@@ -19,7 +19,7 @@ final class UnableToChangePermissionsException extends RuntimeException implemen
         string $command,
         string $location,
         string $permission,
-        Throwable $previous = null
+        ?Throwable $previous = null
     ): UnableToChangePermissionsException {
         return new self("$command($location,$permission): Unable to change permissions", 0, $previous);
     }

@@ -1,11 +1,20 @@
 # Flysystem Stream Wrapper
 
-[![Author](https://img.shields.io/badge/author-@m2mtech-blue.svg?style=flat-square)](http://www.m2m.at)
-[![Software License](https://img.shields.io/badge/license-MIT-brightgreen.svg?style=flat-square)](LICENSE.md)
+This package provides a stream wrapper for Flysystem V3.
+
+This package is a fork and update of [m2mtech/flysystem-stream-wrapper](https://github.com/m2mtech/flysystem-stream-wrapper)
+
+The updates that were made have been recorded in [CHANGELOG.md], and are summarized below:
+
+* Update application for compatibility with PHP 8.4+ (PHP 8.4 and 8.5)
+* Update tests for compatibility with PHPUnit 11.5+ (PHPUnit 11.5 and 12.0)
+* Refactoring of tests to make them more efficient, and to replace some libraries with some better suited for testing purposes.
+* Expanded test coverage (coverage was excellent before, and stands at about 98% currently (excluding trivial Exception classes))
+
+
+This package is intended to be a drop-in replacement for `m2mtech/flysystem-stream-wrapper`, and Usage below remains unchanged.
 
 ---
-
-This package provides a stream wrapper for Flysystem V2 & V3.
 
 ## Flysystem V1
 
@@ -87,7 +96,7 @@ FlysystemStreamWrapper::register('fly', $filesystem, [
 
 ## Testing
 
-This package was developed using PHP 7.4 and has been tested for compatibility with PHP versions 7.2 through 8.3.
+This package was developed using PHP 8.4 and has been tested for compatibility with PHP versions 8.4 through 8.5.
 
 To test:
 
@@ -96,32 +105,15 @@ To test:
 composer test
 ```
 
-- Inside a Docker environment for PHP 7.4:
-```bash
-docker compose run php74 composer test
-```
-
-**Note**: PHPUnit v10, used from PHP 8.1 onwards, requires a different config file:
-```bash
-docker compose run php81 composer test10
-```
-
 ## Changelog
 
 For information on recent changes, refer to the [CHANGELOG](CHANGELOG.md).
-
-## Contributing
-
-For contribution guidelines, see [CONTRIBUTING](.github/CONTRIBUTING.md).
-
-## Security Vulnerabilities
-
-If you discover any security vulnerabilities, please follow [our security policy](../../security/policy) for reporting.
+For historical changes from the original package, refer to [CHANGELOG_M2MTECH](CHANGELOG_M2MTECH.md).
 
 ## Credits
 
+- Forked from [m2mtech/flysystem-stream-wrapper].  Much appreciation extended to [Martin Mandl](https://githb.com/m2mtech), for an excellently written application.
 - This package was inspired by [twistor/flysystem-stream-wrapper](https://github.com/twistor/flysystem-stream-wrapper). Many thanks to [Chris Leppanen](https://github.com/twistor).
-- [All Contributors](../../contributors)
 
 ## License
 

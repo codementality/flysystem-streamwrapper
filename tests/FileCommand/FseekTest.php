@@ -40,15 +40,9 @@ class FseekTest extends AbstractFileCommandTestCase
             $expected = (string) substr($content, -23);
             $this->assertSame($expected, $string);
         } else {
-            if (version_compare(PHP_VERSION, '8.3.0') >= 0) {
-                $this->assertSame(0, fseek($handle, 42));
-                $this->assertSame(0, fseek($handle, 42, SEEK_CUR));
-                $this->assertSame(-1, fseek($handle, -42, SEEK_END));
-            } else {
-                $this->assertSame(-1, fseek($handle, 42));
-                $this->assertSame(-1, fseek($handle, 42, SEEK_CUR));
-                $this->assertSame(-1, fseek($handle, -42, SEEK_END));
-            }
+            $this->assertSame(0, fseek($handle, 42));
+            $this->assertSame(0, fseek($handle, 42, SEEK_CUR));
+            $this->assertSame(-1, fseek($handle, -42, SEEK_END));
         }
 
         fclose($handle);

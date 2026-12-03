@@ -38,9 +38,5 @@ class ClosedirTest extends AbstractFileCommandTestCase
 
         $this->assertTrue(rewind($handle));
         closedir($handle);
-
-        if (version_compare(PHP_VERSION, '8.0.0') < 0) {
-            $this->assertFalse(@rewind($handle));
-        }
     }
 }

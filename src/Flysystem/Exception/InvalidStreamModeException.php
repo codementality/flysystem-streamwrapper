@@ -19,7 +19,7 @@ final class InvalidStreamModeException extends RuntimeException implements Files
         string $command,
         string $location,
         string $mode,
-        Throwable $previous = null
+        ?Throwable $previous = null
     ): InvalidStreamModeException {
         return new self(
             "$command($location): Failed to open stream: '$mode' is not a valid mode",

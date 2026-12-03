@@ -20,7 +20,7 @@ class StreamWrapperException extends RuntimeException implements FilesystemExcep
     public static function atLocation(
         string $command,
         string $location,
-        Throwable $previous = null
+        ?Throwable $previous = null
     ): StreamWrapperException {
         return new self("$command($location): ".static::ERROR_MESSAGE, 0, $previous);
     }
