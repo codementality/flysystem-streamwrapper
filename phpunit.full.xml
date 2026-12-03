@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  ~ This file is part of the flysystem-stream-wrapper package.
+  ~
+  ~ (c) 2021-2023 m2m server software gmbh <tech@m2m.at>
+  ~ For the full copyright and license information, please view the LICENSE
+  ~ file that was distributed with this source code.
+  -->
+<phpunit xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:noNamespaceSchemaLocation="https://schema.phpunit.de/12.5/phpunit.xsd"
+         colors="true"
+         bootstrap="vendor/autoload.php"
+         executionOrder="depends,defects"
+         beStrictAboutOutputDuringTests="true"
+         failOnRisky="false"
+         failOnWarning="false"
+         enforceTimeLimit="true">
+  <php>
+    <ini name="display_errors" value="1"/>
+    <ini name="error_reporting" value="-1"/>
+  </php>
+  <testsuites>
+    <testsuite name="unit">
+      <directory>tests</directory>
+      <directory>src/OwnershipProvider/tests</directory>
+      <directory>src/UserGuesser/tests</directory>
+    </testsuite>
+  </testsuites>
+  <source>
+    <include>
+      <directory suffix=".php">src</directory>
+    </include>
+    <exclude>
+      <file>src/Flysystem/Exception/CouldNotDeleteFileException.php</file>
+      <file>src/Flysystem/Exception/CouldNotRemoveDirectoryException.php</file>
+      <file>src/Flysystem/Exception/DirectoryExistsException.php</file>
+      <file>src/Flysystem/Exception/DirectoryNotEmptyException.php</file>
+      <file>src/Flysystem/Exception/DirectoryNotFoundException.php</file>
+      <file>src/Flysystem/Exception/FileNotFoundException.php</file>
+      <file>src/Flysystem/Exception/IsDirectoryException.php</file>
+      <file>src/Flysystem/Exception/IsNotDirectoryException.php</file>
+      <file>src/Flysystem/Exception/RootDirectoryException.php</file>
+      <file>src/Flysystem/Exception/StatFailedException.php</file>
+      <file>src/Flysystem/Exception/UnableToCreateDirectoryException.php</file>
+      <file>src/Flysystem/Exception/UnableToReadException.php</file>
+      <file>src/Flysystem/Exception/UnableToWriteException.php</file>
+    </exclude>
+  </source>
+</phpunit>

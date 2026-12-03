@@ -1,0 +1,23 @@
+{
+  "name": "codementality/flysystem-user-guesser",
+  "description": "Ownership Provisioner plugin for Codementality/Flysystem",
+  "keywords": ["flysystem", "filesystem", "ownership-provisioner"],
+  "type": "library",
+  "prefer-stable": true,
+  "autoload": {
+    "psr-4": {
+      "Codementality\\FlysystemStreamWrapper\\UserGuesser\\": ""
+    }
+  },
+  "require": {
+    "php": ">=8.4",
+    "codementality/flysystem-streamwrapper":"^3.5"
+  },
+  "license": "MIT",
+  "authors": [
+    {
+      "name": "Lisa Harrison",
+      "email": "lisa@codementality.net"
+    }
+  ]
+}
