@@ -11,6 +11,7 @@ namespace M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand;
 
 use League\Flysystem\FilesystemException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 
 final class DirRewinddirCommand
 {
@@ -19,7 +20,7 @@ final class DirRewinddirCommand
     public static function run(FileData $current): bool
     {
         try {
-            DirOpendirCommand::getDir($current);
+            (new StreamWrapper($current))->getDir();
         } catch (FilesystemException $e) {
             return self::triggerError($e);
         }

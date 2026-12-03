@@ -16,6 +16,7 @@ use League\Flysystem\FilesystemException;
 use League\Flysystem\UnableToRetrieveMetadata;
 use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 use League\Flysystem\Visibility;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotFoundException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\FileNotFoundException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\InvalidStreamModeException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\StatFailedException;
@@ -615,5 +616,36 @@ final class StreamWrapper
         }
 
         return false;
+    }
+
+    public const OPENDIR_COMMAND = 'dir_opendir';
+
+    /** @noinspection PhpUnusedParameterInspection */
+    public function dir_opendir(string $path, int $options): bool
+    {
+        $this->current->setPath($path);
+        try {
+            $this->getDir();
+        } catch (FilesystemException $e) {
+            return $this->triggerError(
+                DirectoryNotFoundException::atLocation(self::OPENDIR_COMMAND, $path, $e)
+            );
+        }
+
+        $valid = @is_dir($path);
+        if (!$valid) {
+            return $this->triggerError(
+                DirectoryNotFoundException::atLocation(self::OPENDIR_COMMAND, $path)
+            );
+        }
+
+        return true;
+    }
+
+    /** @throws FilesystemException */
+    public function getDir(): void
+    {
+        $listing = $this->current->filesystem->listContents($this->current->file)->getIterator();
+        $this->current->dirListing = $listing instanceof Iterator ? $listing : new IteratorIterator($listing);
     }
 }

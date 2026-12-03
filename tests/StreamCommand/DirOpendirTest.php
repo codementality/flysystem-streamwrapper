@@ -16,7 +16,7 @@ use League\Flysystem\FilesystemOperator;
 use League\Flysystem\SymbolicLinkEncountered;
 use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\DirOpendirCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use PHPUnit\Framework\MockObject\MockObject;
 
@@ -31,8 +31,7 @@ class DirOpendirTest extends AbstractStreamCommandTestCase
             'mimeType' => 'directory',
         ]);
 
-        $this->assertTrue(DirOpendirCommand::run(
-            new FileData(),
+        $this->assertTrue((new StreamWrapper(new FileData()))->dir_opendir(
             self::TEST_PATH,
             42
         ));
@@ -46,8 +45,7 @@ class DirOpendirTest extends AbstractStreamCommandTestCase
         ]);
 
         $this->expectErrorWithMessage('/Failed to open dir/i');
-        $this->assertFalse(DirOpendirCommand::run(
-            new FileData(),
+        $this->assertFalse((new StreamWrapper(new FileData()))->dir_opendir(
             self::TEST_PATH,
             42
         ));
@@ -66,7 +64,7 @@ class DirOpendirTest extends AbstractStreamCommandTestCase
         $current->dirListing = new ArrayIterator([]);
 
         try {
-            DirOpendirCommand::getDir($current);
+            (new StreamWrapper($current))->getDir();
         } catch (FilesystemException $e) {
             $this->fail();
         }

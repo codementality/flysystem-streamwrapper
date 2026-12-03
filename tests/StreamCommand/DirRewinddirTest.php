@@ -14,7 +14,7 @@ use League\Flysystem\DirectoryListing;
 use League\Flysystem\FileAttributes;
 use League\Flysystem\FilesystemException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotFoundException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\DirOpendirCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\DirReaddirCommand;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\DirRewinddirCommand;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
@@ -39,7 +39,7 @@ class DirRewinddirTest extends AbstractStreamCommandTestCase
             ->with('test');
 
         try {
-            DirOpendirCommand::getDir($current);
+            (new StreamWrapper($current))->getDir();
         } catch (FilesystemException $e) {
             $this->fail();
         }

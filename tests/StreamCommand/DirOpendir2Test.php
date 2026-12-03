@@ -16,7 +16,7 @@ use League\Flysystem\FilesystemOperator;
 use League\Flysystem\SymbolicLinkEncountered;
 use M2MTech\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\DirOpendirCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use PHPUnit\Framework\MockObject\MockObject;
 
@@ -36,7 +36,7 @@ class DirOpendir2Test extends AbstractStreamCommandTestCase
 
         $this->expectErrorWithMessage('Unsupported symbolic link encountered');
         $this->expectErrorWithMessage('/Failed to open dir/i');
-        DirOpendirCommand::run(new FileData(), self::TEST_PATH, 42);
+        (new StreamWrapper(new FileData()))->dir_opendir(self::TEST_PATH, 42);
     }
 
     public function tearDown(): void
