@@ -21,6 +21,7 @@ use Throwable;
 use function Amp\async;
 use function Amp\Future\awaitAll;
 use function Amp\ParallelFunctions\parallel;
+use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 
 class StreamLockTest extends AbstractStreamCommandTestCase
 {
@@ -42,10 +43,11 @@ class StreamLockTest extends AbstractStreamCommandTestCase
         $this->assertFalse(StreamLockCommand::run($current, LOCK_EX | LOCK_NB));
     }
 
+    #[IgnoreDeprecations]
     public function testParallelProcesses(): void
     {
-        if (version_compare(PHP_VERSION, '8.1.0') >= 0) {
-            $this->markTestSkipped('skipped parallel testing of locking for php8.1 till opis/closure is available in version 4.x');
+        if (!extension_loaded('shmop') || !extension_loaded('sysvmsg')) {
+            $this->markTestSkipped('shared-memory parallel locking requires ext-shmop and ext-sysvmsg');
         }
 
         try {
@@ -116,6 +118,7 @@ class StreamLockTest extends AbstractStreamCommandTestCase
                 $this->fail($error->getMessage());
             }
 
+            ksort($values);
             $result = array_values($values);
 
             $parcel->unwrap();
@@ -124,9 +127,5 @@ class StreamLockTest extends AbstractStreamCommandTestCase
         }
 
         $this->assertSame([1, 2], $result);
-
-        if (version_compare(PHP_VERSION, '8.0.0') >= 0) {
-            $this->expectErrorWithMessage('is deprecated', E_DEPRECATED);
-        }
     }
 }
