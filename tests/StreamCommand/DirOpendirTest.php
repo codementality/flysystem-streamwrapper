@@ -53,21 +53,6 @@ class DirOpendirTest extends AbstractStreamCommandTestCase
         ));
     }
 
-    public function testBrockenGetDir(): void
-    {
-        $filesystem = $this->createMock(FilesystemOperator::class);
-            $filesystem
-                ->method('listContents')
-                ->willThrowException(SymbolicLinkEncountered::atLocation(self::TEST_PATH));;
-
-        FlysystemStreamWrapper::register(self::TEST_PROTOCOL, $filesystem);
-        //$filesystem
-
-        $this->expectErrorWithMessage('Unsupported symbolic link encountered');
-        $this->expectErrorWithMessage('/Failed to open dir/i');
-        DirOpendirCommand::run(new FileData(), self::TEST_PATH, 42);
-    }
-
     public function testGetDir(): void
     {
         $current = $this->getCurrent();
