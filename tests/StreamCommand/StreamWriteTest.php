@@ -10,7 +10,7 @@
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
 use M2MTech\FlysystemStreamWrapper\Flysystem\FileData;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamWriteCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use PHPUnit\Framework\TestCase;
 
 class StreamWriteTest extends TestCase
@@ -18,21 +18,22 @@ class StreamWriteTest extends TestCase
     public function test(): void
     {
         $current = new FileData();
+        $wrapper = new StreamWrapper($current);
 
-        $this->assertSame(0, StreamWriteCommand::run($current, 'test'));
+        $this->assertSame(0, $wrapper->stream_write('test'));
 
         $current->handle = fopen('php://temp', 'wb+');
         if (!is_resource($current->handle)) {
             $this->fail();
         }
 
-        $this->assertSame(4, StreamWriteCommand::run($current, 'test'));
+        $this->assertSame(4, $wrapper->stream_write('test'));
         $this->assertSame(4, $current->bytesWritten);
         $this->assertSame(4, ftell($current->handle));
 
         $current->alwaysAppend = true;
         rewind($current->handle);
-        $this->assertSame(3, StreamWriteCommand::run($current, 'xyz'));
+        $this->assertSame(3, $wrapper->stream_write('xyz'));
         $this->assertSame(7, $current->bytesWritten);
         $this->assertSame(0, ftell($current->handle));
         $this->assertSame('testxyz', fread($current->handle, 1024));

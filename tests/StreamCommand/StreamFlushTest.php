@@ -10,7 +10,6 @@
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
 use League\Flysystem\UnableToWriteFile;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamWriteCommand;
 use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use PHPUnit\Framework\MockObject\MockObject;
 
@@ -23,7 +22,7 @@ class StreamFlushTest extends AbstractStreamCommandTestCase
         $wrapper = new StreamWrapper($current);
 
         $this->assertSame(0, $current->bytesWritten);
-        StreamWriteCommand::run($current, 'test');
+        (new StreamWrapper($current))->stream_write('test');
         $this->assertSame(4, $current->bytesWritten);
 
         $wrapper->stream_flush();

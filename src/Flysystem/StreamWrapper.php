@@ -10,7 +10,6 @@
 namespace M2MTech\FlysystemStreamWrapper\Flysystem;
 
 use League\Flysystem\FilesystemException;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\StreamWriteCommand;
 use Throwable;
 
 /**
@@ -144,7 +143,20 @@ final class StreamWrapper
 
     public function stream_write(string $data): int
     {
-        $size = StreamWriteCommand::run($this->current, $data);
+        if (!is_resource($this->current->handle)) {
+            return 0;
+        }
+
+        if ($this->current->alwaysAppend) {
+            fseek($this->current->handle, 0, SEEK_END);
+        }
+
+        $size = (int) fwrite($this->current->handle, $data);
+        $this->current->bytesWritten += $size;
+
+        if ($this->current->alwaysAppend) {
+            fseek($this->current->handle, 0, SEEK_SET);
+        }
 
         if ($this->current->writeBufferSize && $this->current->bytesWritten >= $this->current->writeBufferSize) {
             $this->stream_flush();
