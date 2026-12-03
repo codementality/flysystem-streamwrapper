@@ -10,7 +10,7 @@
 namespace M2MTech\FlysystemStreamWrapper\Tests\StreamCommand;
 
 use League\Flysystem\UnableToMoveFile;
-use M2MTech\FlysystemStreamWrapper\Flysystem\StreamCommand\RenameCommand;
+use M2MTech\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use M2MTech\FlysystemStreamWrapper\Tests\Assert;
 use PHPUnit\Framework\MockObject\MockObject;
 
@@ -30,17 +30,17 @@ class RenameTest extends AbstractStreamCommandTestCase
             ->method('move')
             ->with('test', 'new');
 
-        $this->assertTrue(RenameCommand::run($current, self::TEST_PATH, 'test://new'));
+        $this->assertTrue((new StreamWrapper($current))->rename(self::TEST_PATH, 'test://new'));
     }
 
     public function testSourceDoesNotExist(): void
     {
         $current = $this->getCurrent();
 
-        $this->assertFalse(@RenameCommand::run($current, self::TEST_PATH, 'test://new'));
+        $this->assertFalse(@(new StreamWrapper($current))->rename(self::TEST_PATH, 'test://new'));
 
         $this->expectErrorWithMessage('No such file or directory');
-        RenameCommand::run($current, self::TEST_PATH, 'test://new');
+        (new StreamWrapper($current))->rename(self::TEST_PATH, 'test://new');
     }
 
     public function testFileToDirectory(): void
@@ -59,10 +59,10 @@ class RenameTest extends AbstractStreamCommandTestCase
                 return 'file';
             });
 
-        $this->assertFalse(@RenameCommand::run($current, self::TEST_PATH, 'test://new'));
+        $this->assertFalse(@(new StreamWrapper($current))->rename(self::TEST_PATH, 'test://new'));
 
         $this->expectErrorWithMessage('Is a directory');
-        RenameCommand::run($current, self::TEST_PATH, 'test://new');
+        (new StreamWrapper($current))->rename(self::TEST_PATH, 'test://new');
     }
 
     public function testDirectoryToFile(): void
@@ -81,10 +81,10 @@ class RenameTest extends AbstractStreamCommandTestCase
                 return 'file';
             });
 
-        $this->assertFalse(@RenameCommand::run($current, self::TEST_PATH, 'test://new'));
+        $this->assertFalse(@(new StreamWrapper($current))->rename(self::TEST_PATH, 'test://new'));
 
         $this->expectErrorWithMessage('Not a directory');
-        RenameCommand::run($current, self::TEST_PATH, 'test://new');
+        (new StreamWrapper($current))->rename(self::TEST_PATH, 'test://new');
     }
 
     public function testFailedRemote(): void
@@ -95,8 +95,8 @@ class RenameTest extends AbstractStreamCommandTestCase
         $filesystem->method('move')
             ->willThrowException(UnableToMoveFile::fromLocationTo('test', 'new'));
 
-        $this->assertFalse(@RenameCommand::run($current, self::TEST_PATH, 'test://new'));
+        $this->assertFalse(@(new StreamWrapper($current))->rename(self::TEST_PATH, 'test://new'));
 
-        @RenameCommand::run($current, self::TEST_PATH, 'test://new');
+        @(new StreamWrapper($current))->rename(self::TEST_PATH, 'test://new');
     }
 }

@@ -20,6 +20,9 @@ use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotFoundExceptio
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\FileNotFoundException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\InvalidStreamModeException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\CouldNotDeleteFileException;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\DirectoryNotEmptyException;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\IsDirectoryException;
+use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\IsNotDirectoryException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\StatFailedException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToChangePermissionsException;
 use M2MTech\FlysystemStreamWrapper\Flysystem\Exception\UnableToReadException;
@@ -692,6 +695,41 @@ final class StreamWrapper
         } catch (FilesystemException $e) {
             return $this->triggerError(
                 CouldNotDeleteFileException::atLocation(self::UNLINK_COMMAND, $this->current->path, $e)
+            );
+        }
+    }
+
+    public const RENAME_COMMAND = 'rename';
+
+    public function rename(string $path_from, string $path_to): bool
+    {
+        $this->current->setPath($path_from);
+
+        $errorLocation = $path_from.','.$path_to;
+        if (!file_exists($path_from)) {
+            return $this->triggerError(FileNotFoundException::atLocation(self::RENAME_COMMAND, $errorLocation));
+        }
+
+        if (file_exists($path_to)) {
+            if (is_file($path_from) && is_dir($path_to)) {
+                return $this->triggerError(
+                    IsDirectoryException::atLocation(self::RENAME_COMMAND, $errorLocation)
+                );
+            }
+            if (is_dir($path_from) && is_file($path_to)) {
+                return $this->triggerError(
+                    IsNotDirectoryException::atLocation(self::RENAME_COMMAND, $errorLocation)
+                );
+            }
+        }
+
+        try {
+            $this->current->filesystem->move($this->current->file, FileData::getFile($path_to));
+
+            return true;
+        } catch (FilesystemException $e) {
+            return $this->triggerError(
+                DirectoryNotEmptyException::atLocation(self::RENAME_COMMAND, $errorLocation, $e)
             );
         }
     }
