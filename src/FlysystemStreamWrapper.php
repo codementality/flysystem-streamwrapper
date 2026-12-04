@@ -59,7 +59,7 @@ final class FlysystemStreamWrapper
     public static $config = [];
 
     /**
-     * @param array<string, bool|callable|int|OwnershipProviderInterface|string> $configuration
+     * @param array<string, bool|callable|int|OwnershipProviderInterface|string|null> $configuration
      */
     public static function register(
         string $protocol,

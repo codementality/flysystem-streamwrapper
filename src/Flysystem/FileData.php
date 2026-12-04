@@ -8,6 +8,7 @@ namespace Codementality\FlysystemStreamWrapper\Flysystem;
 use Iterator;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\StorageAttributes;
+use Codementality\FlysystemStreamWrapper\Flysystem\FilesystemRegistryInterface;
 use Codementality\FlysystemStreamWrapper\FlysystemStreamWrapper;
 use Symfony\Component\Lock\Key;
 
@@ -52,13 +53,31 @@ final class FileData
     /** @var Iterator<mixed,StorageAttributes> */
     public $dirListing;
 
+    /** @var FilesystemRegistryInterface|null */
+    private static $registry = null;
+
+    /**
+     * Swaps the registry consulted by setPath(). The Drupal module points
+     * this at its own registry service once, at registration time; passing
+     * null restores the shipped default.
+     */
+    public static function useRegistry(?FilesystemRegistryInterface $registry): void
+    {
+        self::$registry = $registry;
+    }
+
+    private static function registry(): FilesystemRegistryInterface
+    {
+        return self::$registry ??= new StaticFilesystemRegistry();
+    }
+
     public function setPath(string $path): void
     {
         $this->path = $path;
         $this->protocol = substr($path, 0, (int) strpos($path, '://'));
         $this->file = self::getFile($path);
-        $this->filesystem = FlysystemStreamWrapper::$filesystems[$this->protocol];
-        $this->config = FlysystemStreamWrapper::$config[$this->protocol];
+        $this->filesystem = self::registry()->getFilesystem($this->protocol);
+        $this->config = self::registry()->getConfig($this->protocol);
     }
 
     public static function getFile(string $path): string

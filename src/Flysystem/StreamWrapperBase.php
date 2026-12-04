@@ -59,13 +59,13 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
     /** @var FileData */
     protected $current;
 
+    /** @var resource */
+    public $context;
+
     public function __construct(?FileData $current = null)
     {
         $this->current = $current ?? new FileData();
     }
-
-    /** @var resource */
-    public $context;
 
     public function dir_closedir(): bool
     {
