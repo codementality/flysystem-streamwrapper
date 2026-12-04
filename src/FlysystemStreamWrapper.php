@@ -78,7 +78,7 @@ final class FlysystemStreamWrapper
         unset($config[self::OWNERSHIP_PROVIDER]);
 
         if (null !== $provider) {
-            [$uid, $gid] = self::resolveOwnership($provider);
+            [$uid, $gid] = (new OwnershipResolver())->resolve($provider);
 
             if (null === $config[self::UID]) {
                 $config[self::UID] = $uid;
@@ -93,43 +93,6 @@ final class FlysystemStreamWrapper
         self::$config[$protocol] = $config;
 
         return stream_wrapper_register($protocol, StreamWrapper::class, $flags);
-    }
-
-    /**
-     * @param mixed $provider
-     *
-     * @return array{0: int, 1: int}
-     */
-    private static function resolveOwnership(mixed $provider): array
-    {
-        $viaInterface = $provider instanceof OwnershipProviderInterface
-            || (is_string($provider) && is_a($provider, OwnershipProviderInterface::class, true));
-
-        if ($viaInterface) {
-            /** @var array{0: int, 1: int} $ownership */
-            $ownership = $provider::getOwnership();
-
-            return [(int) $ownership[0], (int) $ownership[1]];
-        }
-
-        if (is_callable($provider)) {
-            $ownership = $provider();
-
-            if (is_array($ownership)
-                && 2 === count($ownership)
-                && isset($ownership[0], $ownership[1])
-                && is_int($ownership[0])
-                && is_int($ownership[1])
-            ) {
-                return [$ownership[0], $ownership[1]];
-            }
-
-            throw new InvalidArgumentException('ownership_provider callable must return a [uid, gid] pair');
-        }
-
-        throw new InvalidArgumentException(
-            'ownership_provider must be an OwnershipProviderInterface class-string or instance, or a callable'
-        );
     }
 
     public static function unregister(string $protocol): bool
