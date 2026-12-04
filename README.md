@@ -112,6 +112,20 @@ Two providers ship with the package:
 - `Codementality\FlysystemStreamWrapper\UserGuesser\UserGuesser` (from the `codementality/flysystem-user-guesser` sub-split package) determines the uid/gid the process creates files with by inspecting a freshly created temporary file, falling back to `getmyuid()`/`getmygid()`.
 - `Codementality\FlysystemStreamWrapper\OwnershipProvider\FallbackUserGuesser` skips the probe and always reports the script's own uid/gid.
 
+### Ownership metadata (chown/chgrp)
+
+`chown()` and `chgrp()` on a scheme work only where the underlying adapter can apply them — e.g. a local filesystem or an SFTP server, not an S3 bucket. Register an **ownership metadata handler** per protocol: an instance or class-string implementing `Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipMetadataInterface`, or a callable receiving `($location, $option, $value)` — the same arguments the stream wrapper received — and returning a bool:
+
+```php
+use Codementality\FlysystemStreamWrapper\FlysystemStreamWrapper;
+
+FlysystemStreamWrapper::register('fly', $filesystem, [
+    FlysystemStreamWrapper::OWNERSHIP_METADATA => static fn (string $location, int $option, int|string $value): bool => chown($localRoot.'/'.$location, $value),
+]);
+```
+
+The handler is resolved and validated once at registration time (invalid values are rejected atomically, before any state is stored). Without a handler — or when the handler fails or throws — the call degrades gracefully: an `E_USER_WARNING` with the path and the underlying reason, and the PHP function returns `false`.
+
 Alternatively, access the parameters for [`PortableVisibilityConverter`](https://flysystem.thephpleague.com/docs/usage/unix-visibility/) directly:
 
 ```php

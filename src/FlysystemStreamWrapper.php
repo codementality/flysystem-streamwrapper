@@ -9,6 +9,7 @@ use InvalidArgumentException;
 use League\Flysystem\FilesystemOperator;
 use Codementality\FlysystemStreamWrapper\Flysystem\StreamWrapper;
 use Codementality\FlysystemStreamWrapper\Flysystem\StreamWrapperOptions;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipMetadataInterface;
 use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
 
 final class FlysystemStreamWrapper
@@ -58,11 +59,11 @@ final class FlysystemStreamWrapper
     /** @var array <string, FilesystemOperator> */
     public static $filesystems = [];
 
-    /** @var array <string, array<string, int|string|bool|null>> */
+    /** @var array <string, array<string, bool|callable|int|OwnershipMetadataInterface|string|null>> */
     public static $config = [];
 
     /**
-     * @param array<string, bool|callable|int|OwnershipProviderInterface|string|null> $configuration
+     * @param array<string, bool|callable|int|OwnershipMetadataInterface|OwnershipProviderInterface|string|null> $configuration
      */
     public static function register(
         string $protocol,
@@ -90,6 +91,26 @@ final class FlysystemStreamWrapper
             if (null === $config[StreamWrapperOptions::GID]) {
                 $config[StreamWrapperOptions::GID] = $gid;
             }
+        }
+
+        $metadata = $configuration[StreamWrapperOptions::OWNERSHIP_METADATA] ?? null;
+
+        if (null !== $metadata) {
+            if (is_string($metadata)) {
+                if (!is_a($metadata, OwnershipMetadataInterface::class, true)) {
+                    throw new InvalidArgumentException(
+                        'ownership_metadata must be an OwnershipMetadataInterface class-string or instance, or a callable'
+                    );
+                }
+
+                $metadata = new $metadata();
+            } elseif (!$metadata instanceof OwnershipMetadataInterface && !is_callable($metadata)) {
+                throw new InvalidArgumentException(
+                    'ownership_metadata must be an OwnershipMetadataInterface class-string or instance, or a callable'
+                );
+            }
+
+            $config[StreamWrapperOptions::OWNERSHIP_METADATA] = $metadata;
         }
 
         self::$filesystems[$protocol] = $filesystem;

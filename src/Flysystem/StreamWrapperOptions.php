@@ -21,6 +21,8 @@ final class StreamWrapperOptions
 
     public const OWNERSHIP_PROVIDER = 'ownership_provider';
 
+    public const OWNERSHIP_METADATA = 'ownership_metadata';
+
     public const IGNORE_VISIBILITY_ERRORS = 'ignore_visibility_errors';
 
     public const EMULATE_DIRECTORY_LAST_MODIFIED = 'emulate_directory_last_modified';
@@ -44,6 +46,7 @@ final class StreamWrapperOptions
         self::UID => null,
         self::GID => null,
         self::OWNERSHIP_PROVIDER => null,
+        self::OWNERSHIP_METADATA => null,
 
         self::VISIBILITY_FILE_PUBLIC => 0644,
         self::VISIBILITY_FILE_PRIVATE => 0600,

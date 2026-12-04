@@ -6,6 +6,7 @@
 namespace Codementality\FlysystemStreamWrapper\Flysystem;
 
 use Codementality\FlysystemStreamWrapper\FlysystemStreamWrapper;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipMetadataInterface;
 use League\Flysystem\FilesystemOperator;
 
 /**

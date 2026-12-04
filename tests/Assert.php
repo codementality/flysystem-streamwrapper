@@ -63,4 +63,32 @@ trait Assert
             $this->expectExceptionMessage($message);
         }
     }
+
+    /**
+     * Runs the callable with a collecting error handler installed.
+     *
+     * Use this instead of expectErrorWithMessage() when the engine's
+     * catch-all would swallow the thrown assertion exception.
+     *
+     * @param callable(): mixed $fn
+     *
+     * @return array{0: mixed, 1: array<int, array{int, string}>} [result, warnings]
+     */
+    public function withCollectedErrors(callable $fn): array
+    {
+        $warnings = [];
+        set_error_handler(static function (int $code, string $message) use (&$warnings): bool {
+            $warnings[] = [$code, $message];
+
+            return true;
+        });
+
+        try {
+            $result = $fn();
+        } finally {
+            restore_error_handler();
+        }
+
+        return [$result, $warnings];
+    }
 }

@@ -31,6 +31,7 @@ use Codementality\FlysystemStreamWrapper\Flysystem\Exception\UnableToReadExcepti
 use Codementality\FlysystemStreamWrapper\Flysystem\Exception\UnableToWriteException;
 use Codementality\FlysystemStreamWrapper\Drupal\PhpStreamWrapperInterface;
 use Codementality\FlysystemStreamWrapper\Flysystem\StreamWrapperOptions;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipMetadataInterface;
 use Symfony\Component\Lock\Key;
 use Symfony\Component\Lock\Lock;
 use Symfony\Component\Lock\Store\StoreFactory;
@@ -223,10 +224,34 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
             }
         }
 
-        $stats['uid'] = $stats[4] = (int) ($this->current->config[StreamWrapperOptions::UID] ?? -1);
-        $stats['gid'] = $stats[5] = (int) ($this->current->config[StreamWrapperOptions::GID] ?? -1);
+        $stats['uid'] = $stats[4] = $this->statOwnershipValue($this->current->config[StreamWrapperOptions::UID] ?? null);
+        $stats['gid'] = $stats[5] = $this->statOwnershipValue($this->current->config[StreamWrapperOptions::GID] ?? null);
 
         return $stats;
+    }
+
+    /** @param mixed $value */
+    protected function statOwnershipValue($value): int
+    {
+        return null === $value ? -1 : $this->intOption($value);
+    }
+
+    /** @param mixed $value */
+    protected function intOption($value): int
+    {
+        return is_scalar($value) ? (int) $value : 0;
+    }
+
+    /** @param mixed $value */
+    protected function stringOption($value): string
+    {
+        return is_scalar($value) ? (string) $value : '';
+    }
+
+    /** @param mixed $value */
+    protected function floatOption($value): float
+    {
+        return is_scalar($value) ? (float) $value : 0.0;
     }
 
     /**
@@ -237,11 +262,11 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
     public function getRemoteStats(): array
     {
         $converter = new PortableVisibilityConverter(
-            (int) $this->current->config[StreamWrapperOptions::VISIBILITY_FILE_PUBLIC],
-            (int) $this->current->config[StreamWrapperOptions::VISIBILITY_FILE_PRIVATE],
-            (int) $this->current->config[StreamWrapperOptions::VISIBILITY_DIRECTORY_PUBLIC],
-            (int) $this->current->config[StreamWrapperOptions::VISIBILITY_DIRECTORY_PRIVATE],
-            (string) $this->current->config[StreamWrapperOptions::VISIBILITY_DEFAULT_FOR_DIRECTORIES]
+            $this->intOption($this->current->config[StreamWrapperOptions::VISIBILITY_FILE_PUBLIC]),
+            $this->intOption($this->current->config[StreamWrapperOptions::VISIBILITY_FILE_PRIVATE]),
+            $this->intOption($this->current->config[StreamWrapperOptions::VISIBILITY_DIRECTORY_PUBLIC]),
+            $this->intOption($this->current->config[StreamWrapperOptions::VISIBILITY_DIRECTORY_PRIVATE]),
+            $this->stringOption($this->current->config[StreamWrapperOptions::VISIBILITY_DEFAULT_FOR_DIRECTORIES])
         );
 
         try {
@@ -464,11 +489,13 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
         }
 
         try {
-            $store = StoreFactory::createStore((string) $this->current->config[StreamWrapperOptions::LOCK_STORE]);
+            $store = StoreFactory::createStore(
+                $this->stringOption($this->current->config[StreamWrapperOptions::LOCK_STORE])
+            );
             $lock = new Lock(
                 $this->current->lockKey,
                 $store,
-                (float) $this->current->config[StreamWrapperOptions::LOCK_TTL],
+                $this->floatOption($this->current->config[StreamWrapperOptions::LOCK_TTL]),
                 false
             );
 
@@ -512,6 +539,12 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
         $file = $this->current->file;
 
         switch ($option) {
+            case STREAM_META_OWNER:
+            case STREAM_META_OWNER_NAME:
+            case STREAM_META_GROUP:
+            case STREAM_META_GROUP_NAME:
+                return $this->changeOwnershipMetadata($file, $option, $value);
+
             case STREAM_META_ACCESS:
                 if (!is_int($value)) {
                     /* @phpstan-ignore-next-line */
@@ -554,6 +587,56 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
             default:
                 return false;
         }
+    }
+
+    /** @param mixed $value */
+    protected function changeOwnershipMetadata(string $file, int $option, $value): bool
+    {
+        if (!is_int($value) && !is_string($value)) {
+            trigger_error(
+                'stream_metadata('.$this->current->path.'): unsupported ownership metadata value type',
+                E_USER_WARNING
+            );
+
+            return false;
+        }
+
+        $handler = $this->current->config[StreamWrapperOptions::OWNERSHIP_METADATA] ?? null;
+
+        try {
+            if ($handler instanceof OwnershipMetadataInterface) {
+                $changed = STREAM_META_GROUP === $option || STREAM_META_GROUP_NAME === $option
+                    ? $handler->changeGroup($file, $value)
+                    : $handler->changeOwner($file, $value);
+            } elseif (is_callable($handler)) {
+                $changed = $handler($file, $option, $value);
+            } else {
+                trigger_error(
+                    'stream_metadata('.$this->current->path.'): ownership metadata is not configured for this scheme',
+                    E_USER_WARNING
+                );
+
+                return false;
+            }
+        } catch (Throwable $e) {
+            trigger_error(
+                'stream_metadata('.$this->current->path.'): '.$this->collectErrorMessage($e),
+                E_USER_WARNING
+            );
+
+            return false;
+        }
+
+        if (!$changed) {
+            trigger_error(
+                'stream_metadata('.$this->current->path.'): unable to change ownership metadata',
+                E_USER_WARNING
+            );
+
+            return false;
+        }
+
+        return true;
     }
 
     public const OPEN_COMMAND = 'stream_open';

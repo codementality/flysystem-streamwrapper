@@ -74,6 +74,15 @@ and a standalone `OwnershipResolver`, so the upcoming Drupal module never needs 
   the new `FileData::useRegistry()` — the hook the upcoming Drupal module uses to point the
   engine at its own registry service without loading `FlysystemStreamWrapper`. Standalone
   behaviour is unchanged.
+- **Ownership metadata handler** — new `OwnershipProvider\OwnershipMetadataInterface` and the
+  `ownership_metadata` option: `chown()`/`chgrp()` on a scheme now dispatch to a per-protocol
+  handler (an `OwnershipMetadataInterface` instance or class-string, or a callable receiving
+  `($location, $option, $value)`), resolved and validated once at registration (invalid values
+  are rejected atomically). Adapters that can apply ownership — local filesystems, SFTP — supply
+  a handler; the module's factory registers one for Local schemes. Previously these options
+  silently returned `false`; without a handler (or on handler failure/throw) the call now emits
+  an `E_USER_WARNING` with the path and reason and returns `false` — graceful degradation,
+  consistent with the engine's error contract.
 
 ### Changed
 

@@ -119,11 +119,21 @@ class StreamMetadataTest extends AbstractStreamCommandTestCase
     }
 
     #[\PHPUnit\Framework\Attributes\DataProvider('metaOptionProvider')]
-    public function testNotAvailableMetaOption(int $option): void
+    public function testOwnershipMetaOptionsWithoutHandler(int $option): void
     {
         $current = $this->getCurrent();
 
-        $this->assertFalse((new StreamWrapper($current))->stream_metadata(self::TEST_PATH, $option, 'ignored'));
+        [$result, $warnings] = $this->withCollectedErrors(
+            fn (): bool => (new StreamWrapper($current))->stream_metadata(self::TEST_PATH, $option, 'ignored')
+        );
+
+        $this->assertFalse($result);
+        $this->assertCount(1, $warnings);
+        $this->assertSame(E_USER_WARNING, $warnings[0][0]);
+        $this->assertStringContainsString(
+            'ownership metadata is not configured for this scheme',
+            $warnings[0][1]
+        );
     }
 
     public function testMetaAccessCoercesNonIntValue(): void

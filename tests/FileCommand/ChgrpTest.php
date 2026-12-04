@@ -5,14 +5,27 @@
 
 namespace Codementality\FlysystemStreamWrapper\Tests\FileCommand;
 
+use Codementality\FlysystemStreamWrapper\Tests\Assert;
 use Faker\Factory as Faker;
 
 class ChgrpTest extends AbstractFileCommandTestCase
 {
+    use Assert;
+
     public function test(): void
     {
         $faker = Faker::create();
 
-        $this->assertFalse(chgrp($this->testDir->flysystem, $faker->word()));
+        [$result, $warnings] = $this->withCollectedErrors(
+            fn (): bool => chgrp($this->testDir->flysystem, $faker->word())
+        );
+
+        $this->assertFalse($result);
+        $this->assertCount(1, $warnings);
+        $this->assertSame(E_USER_WARNING, $warnings[0][0]);
+        $this->assertStringContainsString(
+            'ownership metadata is not configured for this scheme',
+            $warnings[0][1]
+        );
     }
 }

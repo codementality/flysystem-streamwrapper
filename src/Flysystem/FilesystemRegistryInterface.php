@@ -5,6 +5,7 @@
 
 namespace Codementality\FlysystemStreamWrapper\Flysystem;
 
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipMetadataInterface;
 use League\Flysystem\FilesystemOperator;
 
 /**
@@ -22,7 +23,7 @@ interface FilesystemRegistryInterface
     public function getFilesystem(string $protocol): FilesystemOperator;
 
     /**
-     * @return array<string, int|string|bool|null>
+     * @return array<string, bool|callable|int|OwnershipMetadataInterface|string|null>
      */
     public function getConfig(string $protocol): array;
 }

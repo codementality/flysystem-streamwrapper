@@ -10,6 +10,7 @@ use League\Flysystem\FilesystemOperator;
 use League\Flysystem\StorageAttributes;
 use Codementality\FlysystemStreamWrapper\Flysystem\FilesystemRegistryInterface;
 use Codementality\FlysystemStreamWrapper\Flysystem\StreamWrapperOptions;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipMetadataInterface;
 use Symfony\Component\Lock\Key;
 
 final class FileData
@@ -26,7 +27,7 @@ final class FileData
     /** @var FilesystemOperator */
     public $filesystem;
 
-    /** @var array<string, int|string|bool|null> */
+    /** @var array<string, bool|callable|int|OwnershipMetadataInterface|string|null> */
     public $config = [];
 
     /** @var resource|false */

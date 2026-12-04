@@ -6,6 +6,7 @@
 namespace Codementality\FlysystemStreamWrapper\Tests\Fixtures;
 
 use Codementality\FlysystemStreamWrapper\Flysystem\FilesystemRegistryInterface;
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipMetadataInterface;
 use League\Flysystem\FilesystemOperator;
 
 final class ArrayFilesystemRegistry implements FilesystemRegistryInterface
@@ -13,7 +14,7 @@ final class ArrayFilesystemRegistry implements FilesystemRegistryInterface
     /** @var array<string, FilesystemOperator> */
     public array $filesystems = [];
 
-    /** @var array<string, array<string, int|string|bool|null>> */
+    /** @var array<string, array<string, bool|callable|int|OwnershipMetadataInterface|string|null>> */
     public array $config = [];
 
     public function has(string $protocol): bool

@@ -5,6 +5,7 @@
 
 namespace Codementality\FlysystemStreamWrapper\Flysystem;
 
+use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipMetadataInterface;
 use League\Flysystem\FilesystemOperator;
 
 /**
@@ -24,8 +25,10 @@ interface StreamWrapperRegistryInterface extends FilesystemRegistryInterface
      * The config must be pre-resolved: uid/gid as plain ints, no
      * ownership_provider key — provider resolution belongs to the caller
      * (the registrar, or the Drupal module's factory via OwnershipResolver).
+     * An ownership_metadata handler (if any) is stored as an
+     * OwnershipMetadataInterface instance or callable.
      *
-     * @param array<string, int|string|bool|null> $config
+     * @param array<string, bool|callable|int|OwnershipMetadataInterface|string|null> $config
      */
     public function register(
         string $protocol,
