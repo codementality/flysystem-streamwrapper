@@ -9,7 +9,7 @@ use Iterator;
 use League\Flysystem\FilesystemOperator;
 use League\Flysystem\StorageAttributes;
 use Codementality\FlysystemStreamWrapper\Flysystem\FilesystemRegistryInterface;
-use Codementality\FlysystemStreamWrapper\FlysystemStreamWrapper;
+use Codementality\FlysystemStreamWrapper\Flysystem\StreamWrapperOptions;
 use Symfony\Component\Lock\Key;
 
 final class FileData
@@ -87,11 +87,11 @@ final class FileData
 
     public function ignoreVisibilityErrors(): bool
     {
-        return (bool) $this->config[FlysystemStreamWrapper::IGNORE_VISIBILITY_ERRORS];
+        return (bool) $this->config[StreamWrapperOptions::IGNORE_VISIBILITY_ERRORS];
     }
 
     public function emulateDirectoryLastModified(): bool
     {
-        return (bool) $this->config[FlysystemStreamWrapper::EMULATE_DIRECTORY_LAST_MODIFIED];
+        return (bool) $this->config[StreamWrapperOptions::EMULATE_DIRECTORY_LAST_MODIFIED];
     }
 }

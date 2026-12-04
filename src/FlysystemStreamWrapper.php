@@ -7,50 +7,53 @@ namespace Codementality\FlysystemStreamWrapper;
 
 use InvalidArgumentException;
 use League\Flysystem\FilesystemOperator;
-use League\Flysystem\Visibility;
 use Codementality\FlysystemStreamWrapper\Flysystem\StreamWrapper;
+use Codementality\FlysystemStreamWrapper\Flysystem\StreamWrapperOptions;
 use Codementality\FlysystemStreamWrapper\OwnershipProvider\OwnershipProviderInterface;
 
 final class FlysystemStreamWrapper
 {
-    public const LOCK_STORE = 'lock_store';
-    public const LOCK_TTL = 'lock_ttl';
+    /** @deprecated use StreamWrapperOptions::LOCK_STORE */
+    public const LOCK_STORE = StreamWrapperOptions::LOCK_STORE;
 
-    public const OWNERSHIP_PROVIDER = 'ownership_provider';
+    /** @deprecated use StreamWrapperOptions::LOCK_TTL */
+    public const LOCK_TTL = StreamWrapperOptions::LOCK_TTL;
 
-    /** @deprecated 2.0.0 use FlysystemStreamWrapper::IGNORE_VISIBILITY_ERRORS instead */
+    /** @deprecated use StreamWrapperOptions::OWNERSHIP_PROVIDER */
+    public const OWNERSHIP_PROVIDER = StreamWrapperOptions::OWNERSHIP_PROVIDER;
+
+    /** @deprecated 2.0.0 use StreamWrapperOptions::IGNORE_VISIBILITY_ERRORS instead */
     public const IGNORE_VISIBILITY_ERROS = 'ignore_visibility_errors';
 
-    public const IGNORE_VISIBILITY_ERRORS = 'ignore_visibility_errors';
+    /** @deprecated use StreamWrapperOptions::IGNORE_VISIBILITY_ERRORS */
+    public const IGNORE_VISIBILITY_ERRORS = StreamWrapperOptions::IGNORE_VISIBILITY_ERRORS;
 
-    public const EMULATE_DIRECTORY_LAST_MODIFIED = 'emulate_directory_last_modified';
+    /** @deprecated use StreamWrapperOptions::EMULATE_DIRECTORY_LAST_MODIFIED */
+    public const EMULATE_DIRECTORY_LAST_MODIFIED = StreamWrapperOptions::EMULATE_DIRECTORY_LAST_MODIFIED;
 
-    public const UID = 'uid';
-    public const GID = 'gid';
+    /** @deprecated use StreamWrapperOptions::UID */
+    public const UID = StreamWrapperOptions::UID;
 
-    public const VISIBILITY_FILE_PUBLIC = 'visibility_file_public';
-    public const VISIBILITY_FILE_PRIVATE = 'visibility_file_private';
-    public const VISIBILITY_DIRECTORY_PUBLIC = 'visibility_directory_public';
-    public const VISIBILITY_DIRECTORY_PRIVATE = 'visibility_directory_private';
-    public const VISIBILITY_DEFAULT_FOR_DIRECTORIES = 'visibility_default_for_directories';
+    /** @deprecated use StreamWrapperOptions::GID */
+    public const GID = StreamWrapperOptions::GID;
 
-    public const DEFAULT_CONFIGURATION = [
-        self::LOCK_STORE => 'flock:///tmp',
-        self::LOCK_TTL => 300,
+    /** @deprecated use StreamWrapperOptions::VISIBILITY_FILE_PUBLIC */
+    public const VISIBILITY_FILE_PUBLIC = StreamWrapperOptions::VISIBILITY_FILE_PUBLIC;
 
-        self::IGNORE_VISIBILITY_ERRORS => false,
-        self::EMULATE_DIRECTORY_LAST_MODIFIED => false,
+    /** @deprecated use StreamWrapperOptions::VISIBILITY_FILE_PRIVATE */
+    public const VISIBILITY_FILE_PRIVATE = StreamWrapperOptions::VISIBILITY_FILE_PRIVATE;
 
-        self::UID => null,
-        self::GID => null,
-        self::OWNERSHIP_PROVIDER => null,
+    /** @deprecated use StreamWrapperOptions::VISIBILITY_DIRECTORY_PUBLIC */
+    public const VISIBILITY_DIRECTORY_PUBLIC = StreamWrapperOptions::VISIBILITY_DIRECTORY_PUBLIC;
 
-        self::VISIBILITY_FILE_PUBLIC => 0644,
-        self::VISIBILITY_FILE_PRIVATE => 0600,
-        self::VISIBILITY_DIRECTORY_PUBLIC => 0755,
-        self::VISIBILITY_DIRECTORY_PRIVATE => 0700,
-        self::VISIBILITY_DEFAULT_FOR_DIRECTORIES => Visibility::PRIVATE,
-    ];
+    /** @deprecated use StreamWrapperOptions::VISIBILITY_DIRECTORY_PRIVATE */
+    public const VISIBILITY_DIRECTORY_PRIVATE = StreamWrapperOptions::VISIBILITY_DIRECTORY_PRIVATE;
+
+    /** @deprecated use StreamWrapperOptions::VISIBILITY_DEFAULT_FOR_DIRECTORIES */
+    public const VISIBILITY_DEFAULT_FOR_DIRECTORIES = StreamWrapperOptions::VISIBILITY_DEFAULT_FOR_DIRECTORIES;
+
+    /** @deprecated use StreamWrapperOptions::DEFAULT_CONFIGURATION */
+    public const DEFAULT_CONFIGURATION = StreamWrapperOptions::DEFAULT_CONFIGURATION;
 
     /** @var array <string, FilesystemOperator> */
     public static $filesystems = [];
@@ -72,20 +75,20 @@ final class FlysystemStreamWrapper
         }
 
         /** @var array<string, bool|int|string|null> $config */
-        $config = array_merge(self::DEFAULT_CONFIGURATION, $configuration);
+        $config = array_merge(StreamWrapperOptions::DEFAULT_CONFIGURATION, $configuration);
 
-        $provider = $configuration[self::OWNERSHIP_PROVIDER] ?? null;
-        unset($config[self::OWNERSHIP_PROVIDER]);
+        $provider = $configuration[StreamWrapperOptions::OWNERSHIP_PROVIDER] ?? null;
+        unset($config[StreamWrapperOptions::OWNERSHIP_PROVIDER]);
 
         if (null !== $provider) {
             [$uid, $gid] = (new OwnershipResolver())->resolve($provider);
 
-            if (null === $config[self::UID]) {
-                $config[self::UID] = $uid;
+            if (null === $config[StreamWrapperOptions::UID]) {
+                $config[StreamWrapperOptions::UID] = $uid;
             }
 
-            if (null === $config[self::GID]) {
-                $config[self::GID] = $gid;
+            if (null === $config[StreamWrapperOptions::GID]) {
+                $config[StreamWrapperOptions::GID] = $gid;
             }
         }
 

@@ -30,7 +30,7 @@ use Codementality\FlysystemStreamWrapper\Flysystem\Exception\UnableToCreateDirec
 use Codementality\FlysystemStreamWrapper\Flysystem\Exception\UnableToReadException;
 use Codementality\FlysystemStreamWrapper\Flysystem\Exception\UnableToWriteException;
 use Codementality\FlysystemStreamWrapper\Drupal\PhpStreamWrapperInterface;
-use Codementality\FlysystemStreamWrapper\FlysystemStreamWrapper;
+use Codementality\FlysystemStreamWrapper\Flysystem\StreamWrapperOptions;
 use Symfony\Component\Lock\Key;
 use Symfony\Component\Lock\Lock;
 use Symfony\Component\Lock\Store\StoreFactory;
@@ -148,7 +148,7 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
     {
         try {
             return $this->getStat();
-        } catch (FilesystemException $e) {
+        } catch (Throwable $e) {
             $this->triggerError(StatFailedException::atLocation(self::STAT_COMMAND, $this->current->path, $e));
 
             return false;
@@ -162,7 +162,7 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
 
         try {
             return $this->getStat();
-        } catch (FilesystemException $e) {
+        } catch (Throwable $e) {
             if (($flags & STREAM_URL_STAT_QUIET) !== 0) {
                 return false;
             }
@@ -223,8 +223,8 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
             }
         }
 
-        $stats['uid'] = $stats[4] = (int) ($this->current->config[FlysystemStreamWrapper::UID] ?? -1);
-        $stats['gid'] = $stats[5] = (int) ($this->current->config[FlysystemStreamWrapper::GID] ?? -1);
+        $stats['uid'] = $stats[4] = (int) ($this->current->config[StreamWrapperOptions::UID] ?? -1);
+        $stats['gid'] = $stats[5] = (int) ($this->current->config[StreamWrapperOptions::GID] ?? -1);
 
         return $stats;
     }
@@ -237,11 +237,11 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
     public function getRemoteStats(): array
     {
         $converter = new PortableVisibilityConverter(
-            (int) $this->current->config[FlysystemStreamWrapper::VISIBILITY_FILE_PUBLIC],
-            (int) $this->current->config[FlysystemStreamWrapper::VISIBILITY_FILE_PRIVATE],
-            (int) $this->current->config[FlysystemStreamWrapper::VISIBILITY_DIRECTORY_PUBLIC],
-            (int) $this->current->config[FlysystemStreamWrapper::VISIBILITY_DIRECTORY_PRIVATE],
-            (string) $this->current->config[FlysystemStreamWrapper::VISIBILITY_DEFAULT_FOR_DIRECTORIES]
+            (int) $this->current->config[StreamWrapperOptions::VISIBILITY_FILE_PUBLIC],
+            (int) $this->current->config[StreamWrapperOptions::VISIBILITY_FILE_PRIVATE],
+            (int) $this->current->config[StreamWrapperOptions::VISIBILITY_DIRECTORY_PUBLIC],
+            (int) $this->current->config[StreamWrapperOptions::VISIBILITY_DIRECTORY_PRIVATE],
+            (string) $this->current->config[StreamWrapperOptions::VISIBILITY_DEFAULT_FOR_DIRECTORIES]
         );
 
         try {
@@ -327,7 +327,7 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
         return $lastModified;
     }
 
-    public function triggerError(FilesystemException $e): bool
+    public function triggerError(Throwable $e): bool
     {
         trigger_error($this->collectErrorMessage($e), E_USER_WARNING);
 
@@ -463,31 +463,40 @@ abstract class StreamWrapperBase implements PhpStreamWrapperInterface
             $this->current->lockKey = new Key($this->current->path);
         }
 
-        $store = StoreFactory::createStore((string) $this->current->config[FlysystemStreamWrapper::LOCK_STORE]);
-        $lock = new Lock(
-            $this->current->lockKey,
-            $store,
-            (float) $this->current->config[FlysystemStreamWrapper::LOCK_TTL],
-            false
-        );
+        try {
+            $store = StoreFactory::createStore((string) $this->current->config[StreamWrapperOptions::LOCK_STORE]);
+            $lock = new Lock(
+                $this->current->lockKey,
+                $store,
+                (float) $this->current->config[StreamWrapperOptions::LOCK_TTL],
+                false
+            );
 
-        switch ($operation) {
-            case LOCK_SH:
-                return $lock->acquireRead(true);
+            switch ($operation) {
+                case LOCK_SH:
+                    return $lock->acquireRead(true);
 
-            case LOCK_EX:
-                return $lock->acquire(true);
+                case LOCK_EX:
+                    return $lock->acquire(true);
 
-            case LOCK_UN:
-                $lock->release();
+                case LOCK_UN:
+                    $lock->release();
 
-                return true;
+                    return true;
 
-            case LOCK_SH | LOCK_NB:
-                return $lock->acquireRead();
+                case LOCK_SH | LOCK_NB:
+                    return $lock->acquireRead();
 
-            case LOCK_EX | LOCK_NB:
-                return $lock->acquire();
+                case LOCK_EX | LOCK_NB:
+                    return $lock->acquire();
+            }
+        } catch (Throwable $e) {
+            trigger_error(
+                'stream_lock('.$this->current->path.'): '.$this->collectErrorMessage($e),
+                E_USER_WARNING
+            );
+
+            return false;
         }
 
         return false;

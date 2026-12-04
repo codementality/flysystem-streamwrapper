@@ -22,6 +22,12 @@ file ownership became an explicitly configurable concern (`ownership_provider`),
 components were decoupled into their own directories/packages, and the PHP namespace was rebranded
 from `M2MTech\FlysystemStreamWrapper` to `Codementality\FlysystemStreamWrapper`.
 
+The decoupling then continued with a registry seam (`FilesystemRegistryInterface` /
+`StreamWrapperRegistryInterface`, consulted by `FileData` via the new `FileData::useRegistry()`)
+and a standalone `OwnershipResolver`, so the upcoming Drupal module never needs to load the
+`FlysystemStreamWrapper` registrar; its option-key constants moved to `StreamWrapperOptions`
+(old names keep working, deprecated).
+
 ### Added
 
 - **Ownership providers** — new `Codementality\FlysystemStreamWrapper\OwnershipProvider` component:
@@ -53,6 +59,21 @@ from `M2MTech\FlysystemStreamWrapper` to `Codementality\FlysystemStreamWrapper`.
   `mkdir`/`is_dir`/`scandir`, `rename`, `unlink`, `rmdir`, register/unregister) against a real
   `LocalFilesystemAdapter`, in a uniquely-namespaced temp directory per run. Intended as the
   foundation for a future adapter integration suite (S3, AsyncAws S3, SFTP).
+- **`OwnershipResolver`** — provider resolution (class-string/instance/callable handling and
+  `[uid, gid]` validation) extracted from the registrar's private `resolveOwnership()` into a
+  standalone, injectable piece (`Codementality\FlysystemStreamWrapper\OwnershipResolver`);
+  `FlysystemStreamWrapper::register()` delegates to it. Same accepted inputs, same exception
+  messages; the registrar's public API is unchanged.
+- **Registry seam** — `Flysystem\FilesystemRegistryInterface` (read-only `has()` /
+  `getFilesystem()` / `getConfig()`, the seam `FileData` consumes),
+  `Flysystem\StreamWrapperRegistryInterface` (adds atomic `register()`/`unregister()` — storing
+  scheme data and calling `stream_wrapper_register()` in one operation, so half-registration is
+  not expressible; `register()` takes pre-resolved config), and the shipped default
+  `StaticFilesystemRegistry` (lookups read the registrar's static arrays; registration delegates
+  to it). `FileData::setPath()` resolves protocols through the seam, swappable process-wide via
+  the new `FileData::useRegistry()` — the hook the upcoming Drupal module uses to point the
+  engine at its own registry service without loading `FlysystemStreamWrapper`. Standalone
+  behaviour is unchanged.
 
 ### Changed
 
@@ -104,6 +125,16 @@ from `M2MTech\FlysystemStreamWrapper` to `Codementality\FlysystemStreamWrapper`.
   data provider, mock expectation, and warning check; one test covering the removed `__call()`
   unknown-command edge path is obsolete and was dropped (suite: 364 → 363 tests, 1042 assertions,
   phpstan clean, plus the 8 smoke tests).
+
+### Deprecated
+
+- **`FlysystemStreamWrapper` option-key constants** — `LOCK_STORE`, `LOCK_TTL`,
+  `OWNERSHIP_PROVIDER`, `IGNORE_VISIBILITY_ERRORS`, `EMULATE_DIRECTORY_LAST_MODIFIED`, `UID`,
+  `GID`, the four `VISIBILITY_*` keys, `VISIBILITY_DEFAULT_FOR_DIRECTORIES` and
+  `DEFAULT_CONFIGURATION` now alias the new
+  `Codementality\FlysystemStreamWrapper\Flysystem\StreamWrapperOptions` equivalents and are
+  marked `@deprecated`. Every old reference keeps working unchanged; new code should read the
+  keys from `StreamWrapperOptions`, so engine code never has to load the registrar class.
 
 ## [Release v3.0.0]
 
